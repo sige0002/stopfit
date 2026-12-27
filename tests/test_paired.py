@@ -112,11 +112,12 @@ def test_changed_speed_is_not_an_estimated_delay(tmp_path):
 
 
 @pytest.mark.parametrize("frequency", [8, 10, 12])
-def test_periodic_alias_may_fall_between_grid_points(tmp_path, frequency):
+@pytest.mark.parametrize("interpolation", ["linear", "cubic"])
+def test_periodic_alias_may_fall_between_grid_points(tmp_path, frequency, interpolation):
     t = np.arange(1200) / 100
     q = np.sin(2 * np.pi * frequency * t)
     y = np.sin(2 * np.pi * frequency * (t - 0.025))
-    r = pair(tmp_path, t, q, y, q)
+    r = pair(tmp_path, t, q, y, q, interpolation=interpolation)
     assert r["reason"] == "ambiguous"
     assert "delay_ms" not in r
 
@@ -262,3 +263,48 @@ def test_parquet_replay(tmp_path):
     r = compare_replays(path, path, axes=[1])
     assert r["status"] == "within"
     assert r["rows"][0]["axis"] == "axis 1"
+
+
+@pytest.mark.parametrize("gain", [1.0, 0.92])
+@pytest.mark.parametrize("delay", [-0.010, 0.010])
+def test_cubic_preserves_gain_on_smooth_half_sample_shifts(tmp_path, gain, delay):
+    t = np.arange(600) / 50
+
+    def response(time):
+        return 0.01 * (np.sin(2 * np.pi * 6 * time) + 0.3 * np.sin(2 * np.pi * 0.73 * time))
+
+    old = response(t)
+    new = gain * response(t - delay)
+    row = pair(tmp_path, t, old, new, old, interpolation="cubic")
+    assert row["status"] == ("within" if gain == 1 else "exceeded")
+    assert row["delay_ms"] == pytest.approx(delay * 1000, abs=0.1)
+    assert row["gain_pct"] == pytest.approx(100 * (gain - 1), abs=0.8)
+    assert row["residual_pct"] < 0.1
+    for segment in row["segments"]:
+        assert segment["gain_pct"] == pytest.approx(100 * (gain - 1), abs=0.8)
+
+
+def test_cubic_clock_guard_and_mode_validation(tmp_path):
+    t = np.arange(600) / 50
+    t[20] += 0.015
+    a = write(tmp_path / "old.csv", t, wave(t))
+    assert compare_replays(a, a) == compare_replays(a, a, interpolation="linear")
+    assert compare_replays(a, a)["status"] == "within"
+    row = compare_replays(a, a, interpolation="cubic")["rows"][0]
+    assert row["reason"] == "uneven_reference_clock"
+    assert row["status"] == "incomplete"
+    with pytest.raises(ValueError, match="interpolation"):
+        compare_replays(a, a, interpolation="unknown")
+
+
+def test_cubic_does_not_change_command_matching(tmp_path):
+    t = np.arange(601) / 50
+    fine = np.arange(1201) / 100
+    old = write(tmp_path / "old.csv", t, wave(t))
+    new = write(tmp_path / "new.csv", fine, wave(fine), np.interp(fine, t, wave(t)))
+    assert (
+        main(["diff", str(old), str(new), "--interpolation", "cubic", "--out", str(tmp_path)]) == 0
+    )
+    report = json.loads((tmp_path / "diff.json").read_text())
+    assert report["interpolation"] == "cubic"
+    assert report["rows"][0]["max_command_error"] == 0

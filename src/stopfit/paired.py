@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -129,7 +129,30 @@ def _score(x: Array, y: Array) -> tuple[Array, Array, Array]:
     return cost, gain, bias
 
 
-def _fit(tx: Array, x: Array, t: Array, y: Array, radius: float, step: float) -> Record:
+def _sampler(t: Array, x: Array, interpolation: str) -> Callable[[Array], Array]:
+    """Sample the earlier response. Command matching always uses linear interpolation."""
+    if interpolation == "linear":
+        return lambda query: np.interp(query, t, x)
+
+    # Newton divided differences on actual timestamps. Use four neighboring
+    # samples per interval, with one-sided stencils at the two ends.
+    first = np.diff(x) / np.diff(t)
+    second = np.diff(first) / (t[2:] - t[:-2])
+    third = np.diff(second) / (t[3:] - t[:-3])
+
+    def cubic(query: Array) -> Array:
+        q = np.clip(query, t[0], t[-1])
+        i = np.clip(np.searchsorted(t, q, side="right") - 2, 0, len(t) - 4)
+        a = second[i] + (q - t[i + 2]) * third[i]
+        b = first[i] + (q - t[i + 1]) * a
+        return x[i] + (q - t[i]) * b
+
+    return cubic
+
+
+def _fit(
+    sample: Callable[[Array], Array], t: Array, y: Array, radius: float, step: float
+) -> Record:
     """Estimate y(t) = bias + gain * x(t - shift) on a fixed common interval."""
     if len(t) < 32:
         return {"reason": "short_record"}
@@ -141,7 +164,7 @@ def _fit(tx: Array, x: Array, t: Array, y: Array, radius: float, step: float) ->
 
     def evaluate(shifts: Array) -> tuple[Array, Array, Array]:
         grid = t - shifts[:, None]
-        return _score(np.interp(grid, tx, x), y)
+        return _score(sample(grid), y)
 
     # Include zero and both search endpoints. Refine each local minimum, because
     # periodic motion may admit multiple near-exact solutions between grid points.
@@ -196,7 +219,7 @@ def _fit(tx: Array, x: Array, t: Array, y: Array, radius: float, step: float) ->
 
 
 def _polish(
-    tx: Array, x: Array, t: Array, y: Array, fit: Record, step: float, radius: float
+    sample: Callable[[Array], Array], t: Array, y: Array, fit: Record, step: float, radius: float
 ) -> None:
     """Refine a unique whole-trace solution using a centered velocity estimate.
 
@@ -207,8 +230,8 @@ def _polish(
     bias = fit["bias_pct"] * 0.01
     for _ in range(2):
         time = t - delay
-        a = np.interp(time, tx, x)
-        velocity = (np.interp(time + step, tx, x) - np.interp(time - step, tx, x)) * 0.5
+        a = sample(time)
+        velocity = (sample(time + step) - sample(time - step)) * 0.5
         residual = y - (gain * a + bias)
         width = max(1e-7, 4.685 * 1.4826 * float(np.median(np.abs(residual - np.median(residual)))))
         weight = np.maximum(0.0, 1 - (residual / width) ** 2)
@@ -240,7 +263,14 @@ def _preview(t: Array, q0: Array, q1: Array, cmd: Array, fitted: Array | None) -
 
 
 def _axis(
-    old: _Log, new: _Log, axis: int, limits: ReplayLimits, step: float, *, preview: bool
+    old: _Log,
+    new: _Log,
+    axis: int,
+    limits: ReplayLimits,
+    step: float,
+    *,
+    interpolation: str,
+    preview: bool,
 ) -> Record:
     radius = 0.001 * limits.search_ms
     end = min(old.t[-1], new.t[-1])
@@ -248,7 +278,7 @@ def _axis(
     t, q1 = new.t[use], new.q[use, axis]
     if len(t) < 96:
         return {"reason": "short_record"}
-    q0 = np.interp(t, old.t, old.q[:, axis])
+    q0 = _sampler(old.t, old.q[:, axis], interpolation)(t)
     cmd = new.command[use, axis]
     low, center, high = np.percentile(q0, [5, 50, 95])
     span = float(high - low)
@@ -274,10 +304,11 @@ def _axis(
     smooth_y = np.convolve(
         np.pad((new.q[:, axis] - center) / span, 2, mode="edge"), kernel, mode="valid"
     )[use]
-    global_fit = _fit(old.t, smooth_x, t, smooth_y, radius, step)
+    smooth = _sampler(old.t, smooth_x, interpolation)
+    global_fit = _fit(smooth, t, smooth_y, radius, step)
     parts = []
     for ids in np.array_split(np.arange(len(t)), 3):
-        part = _fit(old.t, smooth_x, t[ids], smooth_y[ids], radius, step)
+        part = _fit(smooth, t[ids], smooth_y[ids], radius, step)
         parts.append(dict(part, start_s=float(t[ids[0]]), end_s=float(t[ids[-1]])))
     row["segments"] = parts
     valid = [p for p in parts if not p["reason"]]
@@ -291,9 +322,9 @@ def _axis(
         for p in valid
     ):
         return dict(row, reason="variable_response")
-    _polish(old.t, smooth_x, t, smooth_y, global_fit, step, radius)
+    _polish(smooth, t, smooth_y, global_fit, step, radius)
     row.update(global_fit)
-    shifted = np.interp(t - row["delay_ms"] * 0.001, old.t, x)
+    shifted = _sampler(old.t, x, interpolation)(t - row["delay_ms"] * 0.001)
     fitted = center + span * ((1 + row["gain_pct"] / 100) * shifted + row["bias_pct"] / 100)
     row["residual_pct"] = 100 * _rms(q1 - fitted) / span
     row["peak_residual_pct"] = 100 * float(np.max(np.abs(q1 - fitted))) / span
@@ -315,12 +346,16 @@ def compare_replays(
     axes: Sequence[int] | None = None,
     topic: str | None = None,
     preview: bool = True,
+    interpolation: str = "linear",
 ) -> Record:
     """Compare two position replays paired by run ID and identical command history.
 
     Paths may be CSV, LeRobot Parquet or ROS 2 bags. See docs/replay-diff.md for the contract.
     A positive delay means that the second recording appears later than the first.
+    Use interpolation="cubic" only for smooth measured motion. Commands always use linear.
     """
+    if interpolation not in ("linear", "cubic"):
+        raise ValueError("interpolation must be linear or cubic")
     names, first, old_topic = _read(before, topic)
     other, second, new_topic = _read(after, topic)
     if names != other:
@@ -339,10 +374,25 @@ def compare_replays(
             check: Record = {"reason": "missing_before" if old is None else "missing_after"}
         else:
             check = _check_pair(old, new, limits)
+            if interpolation == "cubic" and not check["reason"]:
+                # Close knots can amplify even tiny position noise in a cubic.
+                dt = np.diff(old.t)
+                if dt.min() < 0.5 * np.median(dt):
+                    check["reason"] = "uneven_reference_clock"
         for j in selected:
             row: Record = {"run": run, "axis": names[j], "index": j, **check}
             if old is not None and new is not None and not check["reason"]:
-                row.update(_axis(old, new, j, limits, check["step_s"], preview=preview))
+                row.update(
+                    _axis(
+                        old,
+                        new,
+                        j,
+                        limits,
+                        check["step_s"],
+                        interpolation=interpolation,
+                        preview=preview,
+                    )
+                )
             row["status"] = (
                 "incomplete" if row["reason"] else "exceeded" if row["exceeded"] else "within"
             )
@@ -350,6 +400,7 @@ def compare_replays(
     counts = Counter(row["status"] for row in rows)
     return {
         "kind": "paired_replay",
+        "interpolation": interpolation,
         "schema": 1,
         "status": "exceeded"
         if counts["exceeded"]

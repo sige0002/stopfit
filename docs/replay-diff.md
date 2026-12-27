@@ -80,6 +80,7 @@ Pass `axes=[0, 2]` or `topic="/arm_controller/controller_state"` if needed. Resu
 | `--bias-pct` | 5 | Maximum absolute change at the reference median, as a percentage of reference span |
 | `--residual-pct` | 5 | Maximum untrimmed RMS after alignment, as a percentage of reference span |
 | `--search-ms` | 120 | Search radius for a signed shift. Set above the timing tolerance. |
+| `--interpolation` | `linear` | How to sample the earlier measured position between timestamps. Use `cubic` only for smooth motion. |
 | `--command-tol` | 0.000001 | Maximum absolute difference between input commands, in recorded units |
 | `--axes` | all | Zero-based indices to score. Matching uses all command channels. |
 
@@ -93,6 +94,25 @@ These numerical defaults are examples. Choose tolerances using repeated runs on 
 | Input or output error | 2 | Review the message and input schema. |
 
 `--demo` returns 0 on generation. A row without an estimate has a reason and omits the global timing and gain fields. Check individual segment values only as diagnostics.
+
+## Choosing position interpolation
+
+Linear interpolation can flatten a fast, smooth oscillation between samples. Fitting the later recording to that flattened reference can inflate the estimated gain, masking a real drop in amplitude. The effect is strongest near a half-sample shift.
+
+For smooth, well-sampled position measurements, compare the default with a local cubic through four neighboring reference samples. Both modes require only NumPy for CSV.
+
+```sh
+stopfit diff before.csv after.csv --out linear
+stopfit diff before.csv after.csv --interpolation cubic --out cubic
+```
+
+In Python, pass `interpolation="cubic"` to `compare_replays`. The selection applies to measured positions throughout the search, segment fits and residual calculation. Command matching still uses linear interpolation. The HTML and JSON reports record the selected method.
+
+In a [synthetic test](../tests/test_paired.py) sampled at 50 Hz, the position combines a 6 Hz sine with a smaller 0.73 Hz component. The second recording starts responding 10 ms later. With unchanged amplitude, linear interpolation gives about +6.32% gain change and cubic gives +0.62%. With an 8% amplitude reduction, the estimates are −2.18% and −7.43%. Both decisions at the default 5% limit reverse. These numbers describe this smooth signal only. The [ALOHA benchmark](replay-benchmark.md) uses linear interpolation for both injection and estimation.
+
+Cubic interpolation can overshoot around steps or amplify noise. Avoid it for zero-order-held measurements, impacts and heavily quantized signals. Neither method recovers missing samples or resolves aliasing. If the decision changes with interpolation, check the recording bandwidth and repeat at a higher sample rate before relying on the result. Select a method on representative controls before using it in CI.
+
+The decision describes the whole interior of the replay. A 28 ms change confined to the final third can pass at 50 Hz because the segment agreement limit is 30 ms. Inspect segment estimates and peak residuals separately. Changes confined to the excluded ends can also escape the residual check.
 
 ## Method and failure cases
 
@@ -109,6 +129,7 @@ These numerical defaults are examples. Choose tolerances using repeated runs on 
 | `missing_before`, `missing_after` | One run ID exists in only one file. |
 | `command_changed` | Compare the chosen trajectory, speed scaling, start boundary and complete target vectors. |
 | `sample_gap`, `duration_changed`, `rate_changed` | A gap exceeds 2.5 median sampling periods, durations differ by more than half the slower period, or rates differ by more than a factor of two. |
+| `uneven_reference_clock` | Cubic interpolation withheld because a reference interval is shorter than half the median period. Check for clustered timestamps. |
 | `short_record`, `coarse_clock` | Need 96 interior samples and at least two slower-clock periods in the search radius. |
 | `weak_tracking`, `little_motion` | Check sign, pairing, frozen data and movement. The reference response must correlate at least 0.5 with its command. |
 | `ambiguous`, `search_boundary` | A flat fit, competing shifts or a search limit prevents a unique estimate. |

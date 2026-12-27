@@ -27,6 +27,8 @@ python -m pip install .
 stopfit diff before.csv after.csv --delay-ms 20 --gain-pct 5 --out release
 ```
 
+For smooth position recordings, a shift between sample times can bias the estimated gain. Try [`--interpolation cubic`](docs/replay-diff.md#choosing-position-interpolation) to check the effect. The default is linear. Avoid cubic interpolation for step-like measurements.
+
 For a ROS 2 controller, read a bag directory, MCAP or SQLite3 recording directly. Use a bag with embedded message definitions. The optional reader works without a ROS installation.
 
 ```sh

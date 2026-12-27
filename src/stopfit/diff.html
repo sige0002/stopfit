@@ -204,7 +204,7 @@ el("intro").textContent=report.runs+(report.runs===1?" run · ":" runs · ")+rep
 for (const state in statusLabels){
  add(el("counts"),"span",(report.counts[state]||0)+" "+statusLabels[state].toLowerCase(),"chip "+state);
 }
-el("thresholds").textContent="The command tolerance is "+report.limits.command_tol+" in recorded units. The numerical results use all samples for residual and tracking errors.";
+el("thresholds").textContent="The command tolerance is "+report.limits.command_tol+" in recorded units. Reference positions use "+report.interpolation+" interpolation. Residual and tracking errors exclude the first and last "+report.limits.search_ms+" ms.";
 function renderRows(){
  const state=el("filter").value,search=el("query").value.toLowerCase().trim();
  const entries=sorted.filter(r=>(!state||state===r.status)&&(r.axis+" "+r.run+" "+r.reason).toLowerCase().includes(search));

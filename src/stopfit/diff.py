@@ -100,6 +100,12 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--out", type=Path, default=Path("stopfit-diff"))
     parser.add_argument("--topic", help="JointTrajectoryControllerState topic in both ROS 2 bags")
     parser.add_argument("--axes", help="comma-separated zero-based indices to evaluate")
+    parser.add_argument(
+        "--interpolation",
+        choices=("linear", "cubic"),
+        default="linear",
+        help="reference position interpolation (default: linear; cubic for smooth motion only)",
+    )
     defaults = ReplayLimits()
     for key, description in (
         ("delay_ms", "maximum absolute change in timing, milliseconds"),
@@ -147,7 +153,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.before, args.after = _demo(out)
         assert args.before is not None and args.after is not None
         report = compare_replays(
-            args.before, args.after, limits=limits, axes=axes, topic=args.topic
+            args.before,
+            args.after,
+            limits=limits,
+            axes=axes,
+            topic=args.topic,
+            interpolation=args.interpolation,
         )
         report["synthetic"] = bool(args.demo)
         out.mkdir(exist_ok=True, parents=True)
