@@ -11,4 +11,5 @@ htmlcov/
 *.egg-info/
 stopfit-report/
 stopfit-demo/
+stopfit-diff/
 uv.lock

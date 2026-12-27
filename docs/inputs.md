@@ -2,6 +2,8 @@
 
 All commands read local files. Output folders can be new or empty. A conflicting output file stops the command before it can overwrite a report or input. The standalone HTML contains labels and a preview of the motion, so review its contents before sharing it.
 
+For two recordings of the same position commands, see the [replay comparison guide](replay-diff.md) for CSV, ROS 2 and LeRobot inputs. The measurement settings below apply to stop requests and pauses.
+
 ## Positions
 
 Use a UTF-8 CSV with column headers. Rows from one recording form a contiguous block. The clock can restart in a different run. Within one run it must increase strictly. An example excerpt follows. A complete stop also needs pre-request history and enough low-motion samples.
@@ -79,6 +81,7 @@ Defaults are example definitions. Inspect the sensor resolution, sampling jitter
 | `events.csv` | All request outcomes or all qualifying natural pauses, per-joint peaks, fitted lag where available |
 | `predictions.csv` | Scan output. Unsupported rows have a status and no numerical prediction. |
 | `comparison.csv` | Later-batch outcomes with predicted values, differences and support status |
+| `diff.csv`, `diff.json` | Repeated-command comparisons, timing, gain, residual and support per run and joint |
 | `index.html`, `holds.json`, `holds.csv` | Separate hold-window analysis |
 
 The event and scan charts are previews. Above 1,200 events or 10,000 scan states the report thins the data, retaining the largest displayed displacement. Individual event plots use at most 160 samples. Use the CSV for every result. The report escapes user labels. The CSV writer adds a leading apostrophe to text beginning with a spreadsheet formula prefix.
@@ -107,4 +110,4 @@ Any unresolved reference request disables the predictive fit for **that mode**. 
 - **2** means input, schema, options or output failed.
 - **3** means no qualifying events, unresolved request measurements, or no qualifying holds. For a scan it means no estimates or at least one rejection beyond `short_history` and `weak_entry`. For a comparison it means a detected shift or incomplete evidence.
 
-The demo intentionally includes unsupported query rows and returns 0 on successful generation. No exit code authorizes robot operation.
+The demos return 0 on successful generation. A replay comparison returns 3 if any selected row is outside tolerance or incomplete. No exit code authorizes robot operation.

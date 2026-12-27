@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Replay comparison · Stopfit</title>
+<style>
+:root {
+ --ink:#112f36; --sub:#52666b; --line:#d5dfdb; --paper:#f6f5f0; --card:#fffefa;
+ --old:#007865; --new:#b54227; --mild:#e3f3ed; --warn:#855500; --mono:ui-monospace,Consolas,"Liberation Mono",monospace
+}
+*{box-sizing:border-box}
+body{font:15px/1.5 system-ui,sans-serif; color:var(--ink);background:var(--paper); margin:0 auto;width:min(1230px,94%);padding:20px 0 30px}
+header,.brand,.line,.tabs,.legend,.chip,.title{display:flex;align-items:center;gap:10px}
+header,.line,.title{justify-content:space-between;flex-wrap:wrap}
+header{padding-bottom:15px;border-bottom:1px solid var(--line)}
+.brand b{font-size:22px;letter-spacing:-1px}
+small,.chip,.mono,.label,button,input,select{font:12px/1.4 var(--mono);font-variant-numeric:tabular-nums}
+small,.label,p,footer{color:var(--sub)}
+.label{font-weight:600;letter-spacing:.075em;text-transform:uppercase}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(27px,3.4vw,40px);letter-spacing:-.04em;line-height:1.18}
+.title{margin:20px 0 18px}.title p{margin-top:4px}
+h2{font-size:23px;letter-spacing:-.045em;margin:0}
+#summary{font-size:14px}#summary:not(:empty){margin-top:5px}
+h3{font-size:15px;margin:0}
+.chip{border-radius:16px;display:inline-flex;padding:5px 10px;gap:6px;font-weight:600;background:#e4ebe9}
+.chip:before{content:"";background:currentColor;width:7px;height:7px;border-radius:100%}
+.exceeded{color:var(--new);background:#fee8df}
+.within{color:#006f5c;background:var(--mild)}
+.incomplete{color:var(--warn);background:#fbefce}
+#counts{gap:6px;display:flex;flex-wrap:wrap}
+#layout{display:grid;align-items:start;gap:15px;grid-template-columns: minmax(264px,27%) minmax(0,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0}
+aside{overflow:hidden}
+#detail{padding:20px 22px}
+#search{padding:15px;display:grid;gap:10px}
+#filters{display:flex;gap:6px}
+button,input,select{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:7px;min-width:0;padding:7px 10px}
+button,select{cursor:pointer}
+button:hover,select:hover{background:#eef2ef}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #489584}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+#query{flex:1;width:100%}
+#rows{border-top:1px solid var(--line);overflow:auto;max-height:530px}
+.item{display:grid;width:100%;align-items:center;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;border:0;border-radius:0;border-bottom:1px solid var(--line);padding:13px 15px;text-align:left}
+.item:last-child{border-bottom:0}
+.item[aria-current=true]{background:#e6f2ec;box-shadow:inset 4px 0 0 var(--old)}
+.item .dot{width:9px;height:9px;border-radius:100%;background:currentColor}
+.item b{font:600 14px/1.35 system-ui,sans-serif}
+.item b,.item small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.item span{min-width:0}.item small{margin-top:3px;font-size:11px}
+.amount{font-size:13px;font-weight:600}
+#load{width:100%;border:0}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:15px 0 17px}
+.metric{padding:12px 13px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.metric strong{display:block;font:600 clamp(18px,1.95vw,25px)/1.45 var(--mono);letter-spacing:-.04em;overflow-wrap:anywhere}
+.metric small{display:block;font-size:11px}.metric .label{letter-spacing:0}
+.metric.hot{border-color:#f1bfac;background:#fff2eb}
+.hot strong{color:var(--new)}
+#note,#invalid{padding:12px 14px;border-radius:9px;background:#fff4d8;margin:14px 0;color:#714c00;font-size:14px}
+#invalid{display:block;overflow-wrap:anywhere}
+.tabs{gap:3px;flex-wrap:wrap}.tabs button{padding:5px 9px}
+.legend{flex-wrap:wrap;gap:8px 16px;color:var(--sub);font-size:13px;margin-top:9px}
+.legend span:before{content:"";display:inline-block;width:18px;border-top:3px solid var(--color);margin:0 6px 3px 0}
+.legend span.dashed:before{border-top-style:dashed}
+#plot{touch-action:pan-y;width:100%;height:235px;display:block;cursor:crosshair;overflow:visible;margin:3px 0}
+#plot text{font:11px var(--mono);fill:var(--sub)}
+#cursor{width:100%;height:14px;accent-color:var(--old);padding:0;margin:3px 0}
+#readout{font-size:12px;overflow-wrap:anywhere;min-height:20px}
+#rmse{margin:10px 0 14px;border-block:1px solid var(--line);padding:11px 0;gap:5px;font-size:14px}
+#change{font:600 14px var(--mono)}
+#parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+#parts button{text-align:left;display:grid;gap:3px;overflow-wrap:anywhere}
+#parts button small{color:inherit;opacity:.86}
+#parts b{font-size:15px;line-height:1.3}
+#reset{font-size:11px;border:0;text-decoration:underline}
+footer{margin:17px 0 0;max-width:1040px;font-size:13px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+@media(max-width:980px){
+ #layout{grid-template-columns:minmax(248px,30%) minmax(0,1fr);gap:10px}
+ #metrics{grid-template-columns:1fr 1fr}.metric{padding:9px 11px}
+ #detail{padding:15px}
+}
+@media(max-width:780px){
+ #layout{grid-template-columns:1fr}
+ #rows{max-height:148px}
+ .item{padding:9px 13px}
+ #search{padding:11px 13px;gap:6px}
+ .title{margin:15px 0}
+ #plot{height:195px}
+ .chip{font-size:11px}
+ #parts button{padding:7px;font-size:11px}
+ #parts button small{font-size:10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="32" height="32" aria-hidden="true" viewBox="0 0 36 36" fill="none">
+      <rect width="36" height="36" rx="10" fill="#102f36"/>
+      <path d="M5 9h5c8 0 7 17 14 17h7" stroke="#97e7ce" stroke-width="3"/>
+      <circle cx="25" cy="10" r="4" fill="#ff9972"/>
+    </svg>
+    <b>stopfit</b><small>/ diff</small>
+  </div>
+  <span class="chip" id="source"></span>
+</header>
+<main>
+  <div class="title">
+    <div><h1>Replay comparison</h1><p id="intro"></p></div>
+    <div id="counts"></div>
+  </div>
+  <div id="layout">
+    <aside class="card">
+      <div id="search">
+        <div class="line"><h3>Runs and axes</h3><small id="number"></small></div>
+        <div id="filters">
+          <input type="search" id="query" placeholder="Find a run or axis" aria-label="Find a run or axis">
+          <select id="filter" aria-label="Filter by status">
+            <option value="">All</option><option value="exceeded">Exceeded</option>
+            <option value="incomplete">Withheld</option><option value="within">Within</option>
+          </select>
+        </div>
+      </div>
+      <div id="rows"></div>
+    </aside>
+    <section id="detail" class="card">
+      <div class="line"><div><span class="label" id="run"></span><h2 id="axis"></h2></div><span id="badge"></span></div>
+      <p id="invalid" hidden></p>
+      <p id="summary"></p>
+      <div id="metrics"></div>
+      <div id="view">
+        <div class="line">
+          <h3 id="chartTitle">Recorded positions</h3>
+          <div class="tabs"><button data-mode="position">Position</button><button data-mode="tracking">Tracking error</button><button data-mode="fit">Fit residual</button></div>
+        </div>
+        <div class="legend" id="legend"></div>
+        <svg id="plot" role="img" aria-label="Position comparison over elapsed time"></svg>
+        <div class="mono" id="readout"></div>
+        <input type="range" id="cursor" min="0" value="0" aria-label="Trace sample">
+        <div id="rmse" class="line"><span>Tracking RMSE · before → after</span><span id="change"></span></div>
+      </div>
+      <div id="stability">
+        <div class="line"><h3>Timing by segment</h3><button id="reset">Show full trace</button></div>
+        <div id="parts"></div>
+      </div>
+    </section>
+    <div class="card" id="note" hidden>No matches. Clear the search or select another status.</div>
+  </div>
+</main>
+<footer>
+ <strong>Positive timing means later in the second recording.</strong> The fit compares the two measured responses. Changes in clocks, load, contact or tracking dynamics can also change these numbers. These are offline tolerances for repeated tests, with no safety rating.
+ <details>
+   <summary>How to read the comparison</summary>
+   <p>Each run starts at its first logged sample. A position fit shifts and rescales the earlier response around its median. Bias is the change at this median. Bias and residual RMS use the 5th–95th percentile span of the earlier response. Tracking error is measured position minus command, in input units. Plots show up to 242 samples over the common interior. Select a time segment to zoom in.</p>
+   <p id="thresholds"></p>
+ </details>
+</footer>
+<script type="application/json" id="data">__DIFF_DATA__</script>
+<script>
+"use strict";
+const report = JSON.parse(document.getElementById("data").textContent);
+const el = id => document.getElementById(id);
+const statusLabels = {exceeded:"Exceeded",incomplete:"Withheld",within:"Within"};
+const reasons = {
+ missing_before:"Run ID missing from the first recording.",
+ missing_after:"Run ID missing from the second recording.",
+ command_changed:"Commands differ. Replay the same input on all channels, including unselected axes.",
+ duration_changed:"Different run durations. Check recording boundaries.",
+ sample_gap:"A sample gap interrupts this replay. Inspect the timestamps.",
+ rate_changed:"The sampling rates differ too much for a comparison.",
+ coarse_clock:"The search window is too small relative to the sample period.",
+ short_record:"The common interior has too few samples. Use a longer run.",
+ little_motion:"Too little movement. Check the reference and the measured response.",
+ weak_tracking:"The earlier response correlates weakly with the command. Check channel order and sign.",
+ incompatible_response:"The two responses do not share a usable shifted, rescaled shape.",
+ ambiguous:"Several shifts fit equally well. Try motion with distinct changes of direction.",
+ search_boundary:"Best alignment reached the search limit. Inspect the trace before widening the search.",
+ limited_support:"Fewer than two time segments support a comparison.",
+ variable_response:"Different parts of the same replay give inconsistent timing or gain. A single estimate would be misleading."
+};
+function add(parent, tag, text, cls="") {
+ const node=document.createElement(tag);
+ node.className=cls;node.textContent=text;parent.append(node);return node;
+}
+function sign(x,n=2){
+ const rounded=Number(x.toFixed(n));
+ return (rounded>=0?"+":"")+rounded.toFixed(n);
+}
+const fmt=x=>Number(x.toPrecision(4)).toString();
+const names = {delay_ms:"Timing",gain_pct:"Gain",bias_pct:"Bias",residual_pct:"Residual RMS"};
+const colors = {before:"#007865",after:"#ba4528",command:"#87949b",fit:"#29355e"};
+const titles = {before:"Before",after:"After",command:"Command",fit:"Fitted after"};
+const priority = {exceeded:0,incomplete:1,within:2};
+const sorted = [...report.rows].sort((a,b)=>priority[a.status]-priority[b.status]);
+let selected,mode="position",segment=-1,series=[];
+el("source").textContent=report.synthetic?"Synthetic demo":"Offline report";
+el("intro").textContent=report.runs+(report.runs===1?" run · ":" runs · ")+report.rows.length+(report.rows.length===1?" axis comparison · ±":" axis comparisons · ±")+report.limits.search_ms+" ms search";
+for (const state in statusLabels){
+ add(el("counts"),"span",(report.counts[state]||0)+" "+statusLabels[state].toLowerCase(),"chip "+state);
+}
+el("thresholds").textContent="The command tolerance is "+report.limits.command_tol+" in recorded units. The numerical results use all samples for residual and tracking errors.";
+function renderRows(){
+ const state=el("filter").value,search=el("query").value.toLowerCase().trim();
+ const entries=sorted.filter(r=>(!state||state===r.status)&&(r.axis+" "+r.run+" "+r.reason).toLowerCase().includes(search));
+ el("rows").replaceChildren();el("number").textContent=entries.length+" total";
+ el("note").hidden=!!entries.length;el("detail").hidden=!entries.length;
+ let n=0;
+ function load(){
+  const stop=Math.min(entries.length,n+100);
+  for(;n<stop;n++){
+   const r=entries[n],b=add(el("rows"),"button","","item");
+   add(b,"span","","dot "+r.status);const text=add(b,"span","");
+   add(text,"b",r.axis);
+   const keys=(r.exceeded||[]).map(key=>names[key]).join(", ");
+   add(text,"small","Run "+r.run+" · "+(r.reason.replaceAll("_"," ")||keys||"within limits"));
+   add(b,"span",r.reason?"—":sign(r.delay_ms,1)+" ms","amount");
+   b.onclick=()=>choose(r,b);
+   if(!n) choose(r,b);
+  }
+  if(n<entries.length){
+   const more=add(el("rows"),"button","Show more");more.id="load";
+   more.onclick=()=>{more.remove();load()};
+  }
+ }
+ load();el("rows").scrollTop=0;
+}
+function choose(row,button){
+ const old=el("rows").querySelector('[aria-current="true"]');
+ if(old) old.removeAttribute("aria-current");
+ button.setAttribute("aria-current","true"); selected=row;segment=-1;mode="position";
+ el("axis").textContent=row.axis;el("run").textContent="Run "+row.run;
+ el("badge").className="chip "+row.status;el("badge").textContent=statusLabels[row.status];
+ el("invalid").hidden=!row.reason;
+ el("invalid").textContent=reasons[row.reason]||row.reason;
+ if(row.reason==="command_changed") el("invalid").textContent+=" Largest mismatch "+fmt(row.max_command_error)+".";
+ el("metrics").replaceChildren();el("metrics").hidden=!!row.reason;
+ el("summary").textContent="";
+ if(!row.reason&&row.before_rmse>0&&Math.abs(row.delay_ms)>=0.05){
+  const delta=100*(row.after_rmse/row.before_rmse-1);
+  const timing="The second response appears "+Math.abs(row.delay_ms).toFixed(1)+" ms "+(row.delay_ms>0?"later.":"earlier.");
+  const change=Math.abs(delta)>=0.1?"Tracking RMSE "+(delta>0?"rose":"fell")+" by "+Math.abs(delta).toFixed(1)+"%. ":"";
+  el("summary").textContent=change+timing;
+ }
+ if(!row.reason){
+  for(const key in names){
+   const unit=key==="delay_ms"?" ms":"%";
+   const m=add(el("metrics"),"div","","metric"+(row.exceeded.includes(key)?" hot":""));
+   add(m,"div",names[key],"label");
+   const amount=key==="residual_pct"?row[key].toFixed(2):sign(row[key],key==="delay_ms"?1:2);
+   add(m,"strong",amount+unit);add(m,"small","Limit "+report.limits[key]+unit);
+  }
+ }
+ el("stability").hidden=!row.segments;
+ el("parts").replaceChildren();
+ for(const [index,p] of (row.segments||[]).entries()){
+  const b=add(el("parts"),"button","");
+  add(b,"small",p.start_s.toFixed(2)+"–"+p.end_s.toFixed(2)+" s");
+  add(b,"b",p.reason?"—":sign(p.delay_ms,1)+" ms");
+  add(b,"small",p.reason?p.reason.replaceAll("_"," "):"Gain "+sign(p.gain_pct,1)+"%");
+  b.onclick=()=>{segment=segment===index?-1:index;draw()};
+ }
+ el("view").hidden=!row.trace;
+ if(!row.trace) return;
+ el("change").textContent=fmt(row.before_rmse)+" → "+fmt(row.after_rmse);
+ draw();
+}
+function svg(type,attrs,text){
+ const node=document.createElementNS("http://www.w3.org/2000/svg",type);
+ for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+ if(text!==undefined)node.textContent=text;
+ el("plot").append(node);return node;
+}
+function draw(){
+ if(!selected||!selected.trace||el("detail").hidden)return;
+ const d=selected.trace, t=d.time_s;
+ for(const b of document.querySelectorAll("[data-mode]")){
+  b.hidden=b.dataset.mode==="fit"&&!d.fit;b.setAttribute("aria-pressed",String(mode===b.dataset.mode));
+ }
+ [...el("parts").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(i===segment)));
+ el("chartTitle").textContent={position:"Recorded positions",tracking:"Position minus command",fit:"After minus fitted response"}[mode];
+ const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+ series=mode==="position"?["command","before","after"].map(k=>[k,d[k],titles[k]]):
+  mode==="tracking"?["before","after"].map(k=>[k,sub(d[k],d.command),titles[k]]):
+  [["fit",sub(d.after,d.fit),"Residual"]];
+ el("legend").replaceChildren();
+ for(const [key,,title] of series){
+  const span=add(el("legend"),"span",title,key==="command"?"dashed":"");
+  span.style.setProperty("--color",colors[key]);
+ }
+ const part=segment>=0?selected.segments[segment]:null;
+ const ids=t.map((v,i)=>i).filter(i=>!part||(t[i]>=part.start_s&&t[i]<=part.end_s));
+ const first=ids[0],last=ids[ids.length-1];
+ const plot=el("plot");plot.replaceChildren();
+ const w=Math.max(230,plot.clientWidth),h=plot.clientHeight||230;
+ const all=series.flatMap(s=>ids.map(i=>s[1][i]));
+ let low=Math.min(...all),high=Math.max(...all);
+ const pad=(high-low||1)*.10;low-=pad;high+=pad;
+ const left=61,right=w-18,bottom=h-28;
+ const sx=v=>left+(right-left)*(v-t[first])/(t[last]-t[first]||1);
+ const sy=v=>bottom-(bottom-10)*(v-low)/(high-low);
+ for(let i=0;i<5;i++){
+   const y=low+(high-low)*i/4;
+   svg("line",{x1:left,y1:sy(y),x2:right,y2:sy(y),stroke:"#e3e7e5"});
+   svg("text",{x:left-8,y:sy(y)+4,"text-anchor":"end"},Number(y.toPrecision(3)).toString());
+ }
+ const divisions=w>520?6:3;
+ for(let i=0;i<=divisions;i++){
+   const x=t[first]+(t[last]-t[first])*i/divisions;
+   svg("text",{x:sx(x),y:h-6,"text-anchor":"middle"},fmt(x)+"s");
+ }
+ for(const [key,values] of series){
+   const pts=ids.map(i=>sx(t[i])+","+sy(values[i])).join(" ");
+   svg("polyline",{points:pts,fill:"none",stroke:colors[key],"stroke-width":key==="command"?1.5:2.3,"stroke-linejoin":"round","stroke-dasharray":key==="command"?"5,4":"none"});
+ }
+ const line=svg("line",{y1:10,y2:bottom,stroke:"#6b7981","stroke-dasharray":"3,4"});
+ const dots=series.map(s=>svg("circle",{r:4,fill:colors[s[0]],stroke:"white","stroke-width":1.5}));
+ const cursor=el("cursor");cursor.min=first;cursor.max=last;
+ let initial=first,peak=0;
+ for(const i of ids){
+  const magnitude=Math.abs(d.after[i]-d.before[i]);
+  if(magnitude>peak){peak=magnitude;initial=i}
+ }
+ function select(i){
+  cursor.value=i;
+  line.setAttribute("x1",sx(t[i]));line.setAttribute("x2",sx(t[i]));
+  dots.forEach((dot,j)=>{dot.setAttribute("cx",sx(t[i]));dot.setAttribute("cy",sy(series[j][1][i]))});
+  el("readout").textContent=t[i].toFixed(3)+" s  ·  "+series.map(s=>s[2]+" "+fmt(s[1][i])).join("  ·  ");
+ }
+ select(initial);
+ cursor.oninput=()=>select(Number(cursor.value));
+ plot.onpointermove=e=>{
+  const x=e.clientX-plot.getBoundingClientRect().left;
+  const idx=ids.reduce((a,b)=>Math.abs(sx(t[a])-x)<Math.abs(sx(t[b])-x)?a:b);
+  select(idx);
+ };
+}
+el("reset").onclick=()=>{segment=-1;draw()};
+el("query").oninput=renderRows;el("filter").onchange=renderRows;
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;draw()});
+window.addEventListener("resize",draw);
+renderRows();
+</script>
+</body>
+</html>

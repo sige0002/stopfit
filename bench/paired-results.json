@@ -1,0 +1,600 @@
+{
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pyarrow": "27.0.0"
+  },
+  "seed": 31977,
+  "rmse_thresholds": {
+    "tracking_rmse": 0.011209689915326261,
+    "paired_rmse": 0.022969834559147022
+  },
+  "ncc_settings": {
+    "global_ncc": [
+      1,
+      true,
+      1
+    ],
+    "tuned_ncc": [
+      1,
+      false,
+      5
+    ]
+  },
+  "cabinet": {
+    "unchanged": {
+      "within": 1020
+    },
+    "independent_noise": {
+      "all": {
+        "tracking_rmse": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 218,
+          "false_alarms": 57,
+          "correct": 581
+        },
+        "paired_rmse": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 229,
+          "false_alarms": 107,
+          "correct": 542
+        },
+        "global_ncc": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 0.4333,
+          "p95_ms": 1.2956,
+          "mae_gain_pp": 0.0096,
+          "p95_gain_pp": 0.0234
+        },
+        "tuned_ncc": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 0.1784,
+          "p95_ms": 0.4899,
+          "mae_gain_pp": 0.0223,
+          "p95_gain_pp": 0.0606
+        },
+        "stopfit": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 0.1168,
+          "p95_ms": 0.3023,
+          "mae_gain_pp": 0.0098,
+          "p95_gain_pp": 0.0238
+        }
+      },
+      "same_subset": {
+        "tracking_rmse": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 218,
+          "false_alarms": 57,
+          "correct": 581
+        },
+        "paired_rmse": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 229,
+          "false_alarms": 107,
+          "correct": 542
+        },
+        "global_ncc": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 0.4333,
+          "p95_ms": 1.2956,
+          "mae_gain_pp": 0.0096,
+          "p95_gain_pp": 0.0234
+        },
+        "tuned_ncc": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 0.1784,
+          "p95_ms": 0.4899,
+          "mae_gain_pp": 0.0223,
+          "p95_gain_pp": 0.0606
+        },
+        "stopfit": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 0.1168,
+          "p95_ms": 0.3023,
+          "mae_gain_pp": 0.0098,
+          "p95_gain_pp": 0.0238
+        }
+      },
+      "withheld": {}
+    },
+    "local_disturbance": {
+      "all": {
+        "tracking_rmse": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 233,
+          "false_alarms": 118,
+          "correct": 535
+        },
+        "paired_rmse": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 304,
+          "false_alarms": 207,
+          "correct": 517
+        },
+        "global_ncc": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 2.5206,
+          "p95_ms": 7.3835,
+          "mae_gain_pp": 0.5419,
+          "p95_gain_pp": 1.2928
+        },
+        "tuned_ncc": {
+          "accepted": 840,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 840,
+          "mae_ms": 0.2815,
+          "p95_ms": 0.8154,
+          "mae_gain_pp": 0.072,
+          "p95_gain_pp": 0.1412
+        },
+        "stopfit": {
+          "accepted": 839,
+          "positive": 420,
+          "negative": 420,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 839,
+          "mae_ms": 0.1165,
+          "p95_ms": 0.3048,
+          "mae_gain_pp": 0.0099,
+          "p95_gain_pp": 0.0244
+        }
+      },
+      "same_subset": {
+        "tracking_rmse": {
+          "accepted": 839,
+          "positive": 420,
+          "negative": 419,
+          "hits": 233,
+          "false_alarms": 118,
+          "correct": 534
+        },
+        "paired_rmse": {
+          "accepted": 839,
+          "positive": 420,
+          "negative": 419,
+          "hits": 304,
+          "false_alarms": 207,
+          "correct": 516
+        },
+        "global_ncc": {
+          "accepted": 839,
+          "positive": 420,
+          "negative": 419,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 839,
+          "mae_ms": 2.5227,
+          "p95_ms": 7.3844,
+          "mae_gain_pp": 0.5424,
+          "p95_gain_pp": 1.2932
+        },
+        "tuned_ncc": {
+          "accepted": 839,
+          "positive": 420,
+          "negative": 419,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 839,
+          "mae_ms": 0.2813,
+          "p95_ms": 0.8161,
+          "mae_gain_pp": 0.0721,
+          "p95_gain_pp": 0.1413
+        },
+        "stopfit": {
+          "accepted": 839,
+          "positive": 420,
+          "negative": 419,
+          "hits": 420,
+          "false_alarms": 0,
+          "correct": 839,
+          "mae_ms": 0.1165,
+          "p95_ms": 0.3048,
+          "mae_gain_pp": 0.0099,
+          "p95_gain_pp": 0.0244
+        }
+      },
+      "withheld": {
+        "variable_response": 1
+      }
+    }
+  },
+  "coffee": {
+    "unchanged": {
+      "within": 588,
+      "incomplete": 12
+    },
+    "independent_noise": {
+      "all": {
+        "tracking_rmse": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 157,
+          "false_alarms": 80,
+          "correct": 377
+        },
+        "paired_rmse": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 167,
+          "false_alarms": 87,
+          "correct": 380
+        },
+        "global_ncc": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 300,
+          "false_alarms": 0,
+          "correct": 600,
+          "mae_ms": 0.483,
+          "p95_ms": 1.2202,
+          "mae_gain_pp": 0.0111,
+          "p95_gain_pp": 0.0276
+        },
+        "tuned_ncc": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 300,
+          "false_alarms": 0,
+          "correct": 600,
+          "mae_ms": 0.2677,
+          "p95_ms": 0.7653,
+          "mae_gain_pp": 0.1463,
+          "p95_gain_pp": 0.4581
+        },
+        "stopfit": {
+          "accepted": 586,
+          "positive": 300,
+          "negative": 300,
+          "hits": 292,
+          "false_alarms": 0,
+          "correct": 586,
+          "mae_ms": 0.1217,
+          "p95_ms": 0.3203,
+          "mae_gain_pp": 0.0099,
+          "p95_gain_pp": 0.0255
+        }
+      },
+      "same_subset": {
+        "tracking_rmse": {
+          "accepted": 586,
+          "positive": 292,
+          "negative": 294,
+          "hits": 152,
+          "false_alarms": 76,
+          "correct": 370
+        },
+        "paired_rmse": {
+          "accepted": 586,
+          "positive": 292,
+          "negative": 294,
+          "hits": 163,
+          "false_alarms": 83,
+          "correct": 374
+        },
+        "global_ncc": {
+          "accepted": 586,
+          "positive": 292,
+          "negative": 294,
+          "hits": 292,
+          "false_alarms": 0,
+          "correct": 586,
+          "mae_ms": 0.4719,
+          "p95_ms": 1.1879,
+          "mae_gain_pp": 0.0112,
+          "p95_gain_pp": 0.028
+        },
+        "tuned_ncc": {
+          "accepted": 586,
+          "positive": 292,
+          "negative": 294,
+          "hits": 292,
+          "false_alarms": 0,
+          "correct": 586,
+          "mae_ms": 0.2606,
+          "p95_ms": 0.6742,
+          "mae_gain_pp": 0.1228,
+          "p95_gain_pp": 0.2906
+        },
+        "stopfit": {
+          "accepted": 586,
+          "positive": 292,
+          "negative": 294,
+          "hits": 292,
+          "false_alarms": 0,
+          "correct": 586,
+          "mae_ms": 0.1217,
+          "p95_ms": 0.3203,
+          "mae_gain_pp": 0.0099,
+          "p95_gain_pp": 0.0255
+        }
+      },
+      "withheld": {
+        "limited_support": 14
+      }
+    },
+    "local_disturbance": {
+      "all": {
+        "tracking_rmse": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 178,
+          "false_alarms": 121,
+          "correct": 357
+        },
+        "paired_rmse": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 222,
+          "false_alarms": 200,
+          "correct": 322
+        },
+        "global_ncc": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 298,
+          "false_alarms": 2,
+          "correct": 596,
+          "mae_ms": 2.8803,
+          "p95_ms": 9.2528,
+          "mae_gain_pp": 0.6938,
+          "p95_gain_pp": 1.6068
+        },
+        "tuned_ncc": {
+          "accepted": 600,
+          "positive": 300,
+          "negative": 300,
+          "hits": 300,
+          "false_alarms": 0,
+          "correct": 600,
+          "mae_ms": 0.4471,
+          "p95_ms": 1.5849,
+          "mae_gain_pp": 0.2905,
+          "p95_gain_pp": 1.2158
+        },
+        "stopfit": {
+          "accepted": 576,
+          "positive": 300,
+          "negative": 300,
+          "hits": 285,
+          "false_alarms": 0,
+          "correct": 576,
+          "mae_ms": 0.124,
+          "p95_ms": 0.3359,
+          "mae_gain_pp": 0.0102,
+          "p95_gain_pp": 0.0264
+        }
+      },
+      "same_subset": {
+        "tracking_rmse": {
+          "accepted": 576,
+          "positive": 285,
+          "negative": 291,
+          "hits": 167,
+          "false_alarms": 117,
+          "correct": 341
+        },
+        "paired_rmse": {
+          "accepted": 576,
+          "positive": 285,
+          "negative": 291,
+          "hits": 213,
+          "false_alarms": 193,
+          "correct": 311
+        },
+        "global_ncc": {
+          "accepted": 576,
+          "positive": 285,
+          "negative": 291,
+          "hits": 283,
+          "false_alarms": 2,
+          "correct": 572,
+          "mae_ms": 2.8119,
+          "p95_ms": 9.1125,
+          "mae_gain_pp": 0.6998,
+          "p95_gain_pp": 1.6242
+        },
+        "tuned_ncc": {
+          "accepted": 576,
+          "positive": 285,
+          "negative": 291,
+          "hits": 285,
+          "false_alarms": 0,
+          "correct": 576,
+          "mae_ms": 0.4234,
+          "p95_ms": 1.4376,
+          "mae_gain_pp": 0.248,
+          "p95_gain_pp": 0.7087
+        },
+        "stopfit": {
+          "accepted": 576,
+          "positive": 285,
+          "negative": 291,
+          "hits": 285,
+          "false_alarms": 0,
+          "correct": 576,
+          "mae_ms": 0.124,
+          "p95_ms": 0.3359,
+          "mae_gain_pp": 0.0102,
+          "p95_gain_pp": 0.0264
+        }
+      },
+      "withheld": {
+        "variable_response": 5,
+        "limited_support": 19
+      }
+    },
+    "near_threshold": {
+      "all": {
+        "tracking_rmse": {
+          "accepted": 600,
+          "positive": 282,
+          "negative": 318,
+          "hits": 144,
+          "false_alarms": 121,
+          "correct": 341
+        },
+        "paired_rmse": {
+          "accepted": 600,
+          "positive": 282,
+          "negative": 318,
+          "hits": 196,
+          "false_alarms": 207,
+          "correct": 307
+        },
+        "global_ncc": {
+          "accepted": 600,
+          "positive": 282,
+          "negative": 318,
+          "hits": 222,
+          "false_alarms": 70,
+          "correct": 470,
+          "mae_ms": 2.8664,
+          "p95_ms": 9.4203,
+          "mae_gain_pp": 0.6479,
+          "p95_gain_pp": 1.4712
+        },
+        "tuned_ncc": {
+          "accepted": 600,
+          "positive": 282,
+          "negative": 318,
+          "hits": 269,
+          "false_alarms": 16,
+          "correct": 571,
+          "mae_ms": 0.4953,
+          "p95_ms": 2.1027,
+          "mae_gain_pp": 0.421,
+          "p95_gain_pp": 0.9878
+        },
+        "stopfit": {
+          "accepted": 568,
+          "positive": 282,
+          "negative": 318,
+          "hits": 263,
+          "false_alarms": 2,
+          "correct": 562,
+          "mae_ms": 0.1484,
+          "p95_ms": 0.317,
+          "mae_gain_pp": 0.0106,
+          "p95_gain_pp": 0.0272
+        }
+      },
+      "same_subset": {
+        "tracking_rmse": {
+          "accepted": 568,
+          "positive": 267,
+          "negative": 301,
+          "hits": 134,
+          "false_alarms": 113,
+          "correct": 322
+        },
+        "paired_rmse": {
+          "accepted": 568,
+          "positive": 267,
+          "negative": 301,
+          "hits": 185,
+          "false_alarms": 195,
+          "correct": 291
+        },
+        "global_ncc": {
+          "accepted": 568,
+          "positive": 267,
+          "negative": 301,
+          "hits": 213,
+          "false_alarms": 65,
+          "correct": 449,
+          "mae_ms": 2.8693,
+          "p95_ms": 9.2178,
+          "mae_gain_pp": 0.6558,
+          "p95_gain_pp": 1.4876
+        },
+        "tuned_ncc": {
+          "accepted": 568,
+          "positive": 267,
+          "negative": 301,
+          "hits": 259,
+          "false_alarms": 11,
+          "correct": 549,
+          "mae_ms": 0.4201,
+          "p95_ms": 1.5783,
+          "mae_gain_pp": 0.2408,
+          "p95_gain_pp": 0.7709
+        },
+        "stopfit": {
+          "accepted": 568,
+          "positive": 267,
+          "negative": 301,
+          "hits": 263,
+          "false_alarms": 2,
+          "correct": 562,
+          "mae_ms": 0.1484,
+          "p95_ms": 0.317,
+          "mae_gain_pp": 0.0106,
+          "p95_gain_pp": 0.0272
+        }
+      },
+      "withheld": {
+        "limited_support": 25,
+        "variable_response": 7
+      }
+    }
+  }
+}

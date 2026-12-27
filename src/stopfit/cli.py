@@ -28,6 +28,7 @@ def _parser() -> argparse.ArgumentParser:
     replay = commands.add_parser("scan", help="estimate response along another recorded trajectory")
     test = commands.add_parser("compare", help="check a later cohort for larger responses")
     commands.add_parser("holds", help="inspect drift after a flat command in CSV or Parquet")
+    commands.add_parser("diff", help="check timing and gain changes on repeated commands")
     for sub in (read, replay, test):
         sub.add_argument("reference", type=Path, help="position CSV")
         sub.add_argument("--out", type=Path, default=Path("stopfit-report"))
@@ -153,6 +154,10 @@ def _run(args: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     try:
+        if argv[:1] == ["diff"]:
+            from .diff import main as diff_main
+
+            return diff_main(argv[1:])
         if argv[:1] == ["holds"]:
             from .holds import main as holds_main
 

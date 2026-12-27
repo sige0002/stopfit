@@ -1,38 +1,54 @@
 # Stopfit
 
-**How far did the robot keep moving after the command stopped changing? Did a new controller make it worse?**
+**Did a controller update make one joint respond later?** Compare two recordings of the same motion. Stopfit checks the commands match, estimates timing and gain changes per joint, and returns a CI exit code. It runs offline on CSV, ROS 2 bags and LeRobot tables.
 
-Stopfit found **17 motion windows that an end-of-episode check missed** in [250 real OpenArm demonstrations](docs/field-openarm.md). It used the command and position streams alone. No torque curves, drive limits, URDF, GPU or running robot required.
-
-Have labelled requests too? A slower policy can hide a worse stop. In a [simulated controller comparison](docs/evidence.md#when-the-raw-median-gets-better), median response time improved from 260 to 236 ms despite 35 ms of extra delay. Stopfit flagged the change after accounting for the entry state.
-
-[OpenArm replay](docs/field-openarm.md) · [Input format](docs/inputs.md) · [How it works](docs/method.md) · [Comparisons](docs/evidence.md) · [Python example](examples/replay.py)
-
-![Stopfit's local report showing the speed trace, measured point displacement, payload groups and gaps in prediction support on a synthetic two-joint arm](docs/report.png)
-
-## Try it
-
-[Download the demo ZIP](https://github.com/sige0002/stopfit/raw/main/docs/demo.zip), extract `demo.html` and open it in a browser. The synthetic example needs no Python installation.
-
-With [uv](https://docs.astral.sh/uv/), run the synthetic example in an isolated environment.
+In the synthetic demo, right-elbow tracking error **fell 41%** while the response moved **40 ms later**. The new controller reached more of the requested amplitude. Overall error hid the timing change.
 
 ```sh
-uvx --from git+https://github.com/sige0002/stopfit.git stopfit demo
+uvx --from git+https://github.com/sige0002/stopfit.git stopfit diff --demo
 ```
 
-Or install from a local checkout with Python 3.10 or later.
+Open `stopfit-diff/report.html` or [download the demo ZIP](https://github.com/sige0002/stopfit/raw/main/docs/replay-demo.zip) and open `report.html` without installing Python. Select **left_wrist** to see why Stopfit withholds one estimate.
+
+![Paired replay showing 40 milliseconds more delay and 25 percent greater gain despite lower tracking error](docs/replay-diff.png)
+
+## Why compare both responses?
+
+On [50 public ALOHA coffee recordings with injected timing and gain changes](docs/replay-benchmark.md), a brief disturbance made alignment harder. Across the same 576 comparisons, mean timing error was **0.124 ms** for Stopfit and **0.423 ms** for tuned, five-block normalized cross-correlation. Stopfit withheld 24 of 600 estimates. Cross-correlation answered all 600 and classified every timing change correctly on that test.
+
+In a harder test near a 20 ms threshold, Stopfit made **6 timing mistakes versus 19** on the same 568 comparisons. It withheld 32 others. These numbers measure recovery of synthetic changes to logged signals. They cannot establish hardware latency or timing resolution.
+
+## Check your own replays
+
+From a checkout, use Python 3.10 or newer. CSV needs only NumPy. Supply time in seconds, recorded position targets and measured positions in matching units. For example, `time_s,cmd_elbow,q_elbow`. Match repeated runs with the same optional `run` IDs.
 
 ```sh
 python -m pip install .
-stopfit demo
+stopfit diff before.csv after.csv --delay-ms 20 --gain-pct 5 --out release
 ```
 
-Open **`stopfit-demo/report.html`** in a browser. Select an event, click a point in the scatter plot or scrub across the new trajectory. The orange sections have **no prediction**. In this example, 35 samples exceed the fitted speed range and 7 lack enough history. The report runs offline and contains your data.
+For a ROS 2 controller, read a bag directory, MCAP or SQLite3 recording directly. Use a bag with embedded message definitions. The optional reader works without a ROS installation.
+
+```sh
+python -m pip install '.[ros]'
+stopfit diff prior.mcap candidate.mcap --topic /arm_controller/controller_state
+```
+
+For LeRobot tables containing repeated position commands, use `python -m pip install '.[parquet]'` and pass Parquet paths. **Two independent demonstrations of the same task generally have different commands.** Use the [other workflows](#use-the-evidence-you-have) for those logs.
+
+- **0** means each selected comparison was within the specified tolerances. The synthetic demo returns 0 after generating its example.
+- **3** means a tolerance was exceeded or the comparison was incomplete. Look for a changed target, ambiguous motion or inconsistent segments.
+- **2** means the input, options or output failed.
+
+The report includes the measured signals, timing by segment, tracking errors and fit residuals. The default tolerances are examples. Use `diff.json` or `diff.csv` to inspect each decision.
+
+[Replay guide and Python API](docs/replay-diff.md) · [Reproduce the comparison](docs/replay-benchmark.md) · [Real OpenArm data](docs/field-openarm.md)
 
 ## Use the evidence you have
 
 | Available recordings | Start here | What you learn |
 | --- | --- | --- |
+| Same command sequence before and after a change | `stopfit diff old.csv new.csv --out release` | Per-axis timing, gain, bias, residual and reasons to withhold a result |
 | Time and measured position | `stopfit analyze motion.csv --out pauses` | Natural pauses, speed peaks and motion into each pause |
 | Command and position | `stopfit holds run.csv --out drift` | How much the state changed during flat command windows, including windows followed by new commands |
 | Position and stop-request timestamps | `stopfit analyze stops.csv --out measured` | Time to sustained low motion, peak and final offsets, fitted delay and deceleration for simple ramps |
@@ -72,17 +88,24 @@ stopfit analyze examples/request.csv --out measured
 
 The [sample](examples/request.csv) contains one synthetic request. The joint moves another **0.140 rad**. Low motion starts after **240 ms**, confirmed after **340 ms**. The simple ramp fit recovers a 40 ms delay and 5 rad/s² deceleration. One request supports measurement only. Prediction needs repeated, comparable, separately identified runs.
 
-### Check a release
+### Compare separate batches of labelled stop requests
 
-The demo also writes a later batch with **80 ms of added delay**. Run this in the directory containing `stopfit-demo`.
+Different command sequences need another comparison. With labelled requests, a slower policy can hide a worse stop. In a [simulation](docs/evidence.md#when-the-raw-median-gets-better), median response time improved from 260 to 236 ms despite 35 ms of extra delay. Stopfit flagged the change after accounting for the entry state.
+
+The stop-analysis demo includes both a trajectory scan and a separate batch with **80 ms of added delay**. [Download the offline example](https://github.com/sige0002/stopfit/raw/main/docs/demo.zip) or generate the recordings locally.
 
 ```sh
+stopfit demo
 stopfit compare stopfit-demo/stops.csv stopfit-demo/later.csv --out change
 ```
 
 Expect exit code **3** and `Comparison: shift`. The report identifies 45 supported requests and three outside the reference ranges. See [the comparison method](docs/method.md#checking-a-new-batch) for how the test handles multiple requests per run.
 
-## How useful are the predictions?
+Open `stopfit-demo/report.html` for the scan. The orange sections have no prediction because the motion lies outside the fitted range or the recent history is too short.
+
+![Stopfit shows motion after labelled requests, payload groups and gaps in prediction support on a synthetic two-joint arm](docs/report.png)
+
+## How useful are the stop predictions?
 
 - On [held-out Ruckig trajectories](docs/evidence.md), Stopfit estimated 697 of 720 cases. Mean absolute point error was 2.12 mm, compared with 2.94 mm for a fitted constant-deceleration model per payload and 2.16 mm for polynomial ridge regression. Ridge had slightly lower timing error.
 - On [a coupled MuJoCo arm](docs/field-mujoco.md) without payload labels, a tree ensemble had smaller point error. We publish the refusal counts alongside the error numbers.
@@ -90,7 +113,7 @@ Expect exit code **3** and `Comparison: shift`. The report identifies 45 support
 
 These are simulated stop experiments. The OpenArm example measures observed motion during command plateaus only.
 
-Use [PlotJuggler](https://github.com/PlotJuggler/PlotJuggler) for general log exploration or [Ruckig](https://github.com/pantor/ruckig) to generate a trajectory with known limits. Stopfit answers a narrower question about the response that was actually recorded.
+Use [PlotJuggler](https://github.com/PlotJuggler/PlotJuggler) for general log exploration or [Ruckig](https://github.com/pantor/ruckig) to generate a trajectory with known limits. Stopfit compares recorded responses and reports when the evidence is insufficient.
 
 ## Limits
 
@@ -98,4 +121,4 @@ Use Stopfit to debug recordings and compare runs. Sampled positions can miss bet
 
 Stopfit does not command hardware, infer a motor's maximum braking capacity, validate a protective stop or establish a safe separation distance. See [assumptions and failure modes](docs/method.md#limits) before interpreting a prediction.
 
-[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Input guide](docs/inputs.md) · [Stop model](docs/method.md) · [Python example](examples/replay.py) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
