@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unchanged commands · Stopfit</title>
+<style>
+:root{--paper:#f6f5ef;--bg:#fffefa;--ink:#102f36;--sea:#007a67;--red:#b44229;--muted:#53696a;--line:#d6ddd7;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif;margin:0 auto;width:min(1192px,94%);padding-bottom:36px}
+header,.line,.row,.tabs,.tag,#axes{display:flex;align-items:center;gap:10px}header,.line{justify-content:space-between;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid var(--line)}header strong{font-size:22px;letter-spacing:-1px}header svg{width:32px;height:32px}
+header .tag,.eyebrow,small,.number,button,.minor{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.eyebrow,.minor,small,.line p{color:var(--muted)}.eyebrow{font-weight:bold;letter-spacing:1px;text-transform:uppercase}
+.tag{border-radius:16px;padding:4px 10px;color:var(--sea);background:#e2f2ea}.tag:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+h1{font-size:clamp(28px,4vw,45px);line-height:1.1;letter-spacing:-1.6px;margin:26px 0 8px}
+p{margin:0;color:var(--muted)}#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 18px}
+.box{border:1px solid var(--line);border-radius:13px;background:var(--bg);min-width:0}
+#stats .box{padding:16px 18px}#stats b{display:block;letter-spacing:-1px;font:600 clamp(19px,2.2vw,30px)/1.28 var(--mono);overflow-wrap:anywhere}
+#stats .box:last-child{background:var(--ink);color:white}#stats .box:last-child span{color:#c4e3d8}
+#layout{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr);gap:16px;align-items:start}
+.panel{padding:21px 22px}h2{font-size:21px;letter-spacing:-.55px;line-height:1.35;margin:4px 0;overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums}.tabs{gap:3px;border-radius:9px;background:var(--paper);padding:3px;margin:13px 0}
+button{cursor:pointer;color:inherit;border:1px solid transparent;border-radius:7px;background:transparent;padding:6px 9px}
+button:focus-visible{outline:3px solid var(--red)}button:hover{background:#e8eee9}.tabs button{flex:1;padding:6px 4px}
+button[aria-pressed=true]{background:var(--ink);color:white}
+#rows{height:365px;overflow:auto;border-top:1px solid var(--line)}
+.item{position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+text-align:left;border-radius:0;border-bottom:1px solid var(--line);padding:11px 10px 12px;gap:10px}
+.item strong{font:600 14px/1.5 system-ui,sans-serif;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item span:first-child{min-width:0}.item span:nth-child(2){font-size:14px}
+.item i{position:absolute;bottom:0;height:2px;left:0;background:#90bbad}.item[aria-current=true]{background:#e6f3eb;color:#005143}
+.item[aria-current=true] i{background:var(--sea)}
+#axes{flex-wrap:wrap;margin:14px 0 6px;gap:5px}#axes button{border-color:var(--line);padding:5px 8px;overflow-wrap:anywhere}#axes button[aria-pressed=true]{background:var(--sea)}
+#chart{width:100%;display:block;margin:8px auto 0;overflow:visible}#chart text{font-family:var(--mono);font-size:12px;fill:var(--muted)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:8px}.legend span:before{content:"";display:inline-block;width:18px;height:3px;margin:0 6px 3px 0;background:var(--sea)}
+.legend span+span:before{background:#b1c2bd}.legend span:last-child:before{background:var(--red);width:8px;height:8px;border-radius:50%;margin-bottom:0}
+#summary{display:flex;flex-wrap:wrap;gap:14px 30px;margin-top:15px;border-top:1px solid var(--line);padding-top:14px}
+.number{font-weight:bold;font-size:16px;display:block}footer{margin-top:18px;max-width:940px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}@media(max-width:840px){#layout{grid-template-columns:1fr}#stats{grid-template-columns:1fr 1fr}#rows{height:245px}#stats .box,.panel{padding:14px}.eyebrow{font-size:11px}}
+@media(max-width:490px){#stats{gap:7px}body{width:94%}header{padding:13px 0}#chart text{font-size:16px}h2{font-size:18px}}
+</style>
+<header><div class="row"><svg aria-hidden="true" viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="10" fill="#102f36"/><path d="M5 9h5c8 0 7 17 14 17h7" stroke="#97e7ce" stroke-width="3"/><circle cx="25" cy="10" r="4" fill="#ff9972"/></svg>
+<strong>stopfit</strong><small> / holds</small></div><span class="tag" id="source">Local report</span></header>
+<main>
+<h1>Motion after a flat command</h1>
+<p id="intro"></p>
+<div id="stats"></div>
+<section id="none" class="panel box" hidden><h2>No qualifying windows</h2>
+<p>Look for a change followed by identical commands and at least three samples in the window. Check timestamps, missing rows and the selected axes.</p></section>
+<div id="layout">
+<section class="box panel">
+<div class="line"><div><span class="eyebrow">Displacement from onset</span><h2 id="heading"></h2></div><span class="tag minor" id="location"></span></div>
+<div id="axes" aria-label="Select the highlighted axis"></div>
+<svg id="chart" viewBox="0 0 660 286" role="img" aria-label="Signed displacement over time"></svg>
+<div class="legend"><span id="selected"></span><span>Other axes</span><span>Largest excursion</span></div>
+<div id="summary" aria-live="polite"></div>
+</section>
+<section class="box panel">
+<div class="line"><h2>Ranked windows</h2><span class="minor" id="count"></span></div>
+<div class="tabs" id="filters" aria-label="Filter by following commands"></div>
+<div id="rows"></div>
+</section></div>
+</main>
+<footer><b>Reading the trace.</b> Times refer to the recorded sample clock. Values use the original state units, so select compatible axes. A resumed command changes again in the same run. A flat state can also mean repeated telemetry. Logging, buffering or operator pauses can all produce these patterns. No brake event or stopping limit can be inferred here. The CSV contains every axis. Long traces retain peaks and a subset of chart samples.</footer>
+<script type="application/json" id="raw">__HOLDS_DATA__</script>
+<script>
+"use strict";
+const report=JSON.parse(document.getElementById("raw").textContent);
+const el=id=>document.getElementById(id), entries=report.events, names=report.names;
+function add(parent,tag,text,cls=""){
+ const node=document.createElement(tag);node.textContent=text;node.className=cls;parent.appendChild(node);return node;
+}
+function value(x){return x===0?"0":Math.abs(x)<1e-4||Math.abs(x)>=1e4?x.toExponential(2):String(+x.toPrecision(4));}
+const millis=t=>value(t*1000)+" ms";
+el("source").textContent=report.rows.toLocaleString("en-US")+" samples · "+report.runs+" runs";
+el("intro").textContent="Inspect the first "+millis(report.window_s)+" of each unchanged reference across "+names.length+" selected position channel"+(names.length===1?"":"s")+".";
+const after=entries.filter(e=>!e.terminal).length;
+for(const [label,n] of [["Windows",entries.length],["Resumed",after],["Through run end",entries.length-after],["Peak · input units",entries.length?value(entries[0].peak):"—"]]){
+ let c=add(el("stats"),"div","","box");add(c,"span",label,"eyebrow");add(c,"b",n)
+}
+function plot(e,a){
+ let svg=el("chart");svg.replaceChildren();
+ const css=getComputedStyle(document.documentElement);
+ const ink=css.getPropertyValue("--sea"), coral=css.getPropertyValue("--red");
+ const t=e.trace.time_s,delta=e.trace.displacement, span=e.peak||1;
+ const x=s=>83+551*s/report.window_s,y=v=>127-105*v/span;
+ function shape(type,properties,text){
+  let s=document.createElementNS("http://www.w3.org/2000/svg",type);
+  for(let k in properties)s.setAttribute(k,properties[k]);if(text!==undefined)s.textContent=text;svg.append(s);return s;
+ }
+ for(let i=-2;i<=2;i++){
+  let v=span*i/2;
+  shape("line",{x1:83,x2:634,y1:y(v),y2:y(v),stroke:i===0?"#9dafac":"#e1e7e1"});
+  shape("text",{x:74,y:y(v)+4,"text-anchor":"end"},value(v));
+ }
+ for(let i=0;i<=4;i++){
+  let d=report.window_s*i/4;
+  shape("text",{x:x(d),y:257,"text-anchor":"middle"},value(d*1000));
+ }
+ shape("text",{x:358,y:283,"text-anchor":"middle"},"Elapsed time (ms)");
+ function curve(j){
+  const points=t.map((s,i)=>x(s)+","+y(delta[j][i])).join(" ");
+  shape("polyline",{points,stroke:j===a?ink:"#b5c6be","stroke-width":j===a?3.3:1.45,
+    "stroke-linecap":"round","stroke-linejoin":"round",fill:"none"});
+ }
+ delta.forEach((_,j)=>{if(a!==j)curve(j)});curve(a);
+ const idx=t.indexOf(e.peak_after_s[a]);
+ shape("circle",{cx:x(t[idx]),cy:y(delta[a][idx]),r:6,fill:coral,stroke:"white","stroke-width":"2"});
+ el("selected").textContent=names[a];el("summary").replaceChildren();
+ for(const [k,v] of [["Peak |Δ|",value(e.peak_by_axis[a])],["Peak time",millis(e.peak_after_s[a])],["Last Δ",value(e.final_by_axis[a])],["Run sample",e.start_index]]){
+  let box=add(el("summary"),"div","");add(box,"small",k);add(box,"span",v,"number");
+ }
+ [...el("axes").children].forEach((b,j)=>b.setAttribute("aria-pressed",String(a===j)));
+}
+function select(e,node){
+ el("heading").textContent="Run "+e.run+" · "+value(e.time_s)+" s";
+ el("location").textContent=e.terminal?"Through run end":"Resumed";
+ const old=el("rows").querySelector('[aria-current="true"]');if(old)old.removeAttribute("aria-current");
+ node.setAttribute("aria-current","true");el("axes").replaceChildren();
+ names.forEach((n,a)=>{let b=add(el("axes"),"button",n);b.onclick=()=>plot(e,a)});
+ plot(e,e.axis);
+}
+function filterBy(index){
+ const filtered=entries.filter(e=>index===0||(index===1?!e.terminal:e.terminal));
+ el("rows").replaceChildren();el("count").textContent=filtered.length+" total";
+ [...el("filters").children].forEach((b,i)=>b.setAttribute("aria-pressed",String(index===i)));
+ let loaded=0;
+ function next(){
+  const until=Math.min(loaded+100,filtered.length);
+  for(;loaded<until;loaded++){
+   const e=filtered[loaded],b=add(el("rows"),"button","","item");
+   let left=add(b,"span","");add(left,"strong","Run "+e.run+" · "+value(e.time_s)+" s");
+   add(left,"small",e.flat_state?"Flat state":names[e.axis]+" · "+(e.terminal?"end":"resumed"));
+   add(b,"span",value(e.peak));add(b,"i","").style.width=(e.peak/(filtered[0].peak||1))*100+"%";
+   b.onclick=()=>select(e,b);if(!loaded)select(e,b);
+  }
+  if(loaded<filtered.length){const more=add(el("rows"),"button","More windows");more.onclick=()=>{more.remove();next()}}
+ }
+ next();el("rows").scrollTop=0;
+}
+if(entries.length){
+ ["All","Resumed","Run end"].forEach((label,i)=>{
+  let b=add(el("filters"),"button",label);b.onclick=()=>filterBy(i);
+  b.disabled=(i===1&&!after)||(i===2&&after===entries.length);
+ });filterBy(0)
+}else{el("layout").hidden=true;el("none").hidden=false}
+</script>
+</html>

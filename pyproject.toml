@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "stopfit"
+version = "0.1.0"
+description = "Measure robot stops and pauses from position logs. Estimate overrun where the data support it."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["robotics", "estimation", "telemetry", "braking", "motion"]
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov", "ruff==0.17.8", "mypy>=1.17"]
+benchmark = ["ruckig>=0.15", "scikit-learn>=1.4"]
+parquet = ["pyarrow>=15"]
+
+[project.scripts]
+stopfit = "stopfit.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stopfit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+
+[[tool.mypy.overrides]]
+module = "pyarrow.*"
+ignore_missing_imports = true

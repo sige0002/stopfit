@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+    />
+    <title>Stopfit · Motion report</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --bg: #f6f5ef;
+        --paper: #fffefa;
+        --ink: #102f36;
+        --sub: #566e70;
+        --teal: #007a67;
+        --mint: #9de4c5;
+        --clay: #bd492f;
+        --amber: #fbb472;
+        --line: #dbdfd7;
+        --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--bg);
+        font:
+          15px/1.48 Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      main,
+      header {
+        width: min(1280px, 93%);
+        margin: auto;
+      }
+      header,
+      .flex,
+      .controls,
+      .legend {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        height: 72px;
+        border-bottom: 1px solid #cfd7ce;
+      }
+      .brand {
+        display: flex;
+        gap: 9px;
+        font-size: 24px;
+        font-weight: 760;
+        letter-spacing: -1.4px;
+        align-items: center;
+      }
+      .brand svg {
+        color: var(--teal);
+      }
+      header .meta,
+      .eyebrow,
+      .pill,
+      .tag,
+      small {
+        font: 600 11px/1.5 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      header .meta,
+      .eyebrow {
+        color: var(--teal);
+      }
+      .label,
+      .subtle,
+      p,
+      footer {
+        color: var(--sub);
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      p {
+        margin: 5px 0 0;
+      }
+      .hero {
+        padding: 24px 0 19px;
+        gap: 16px;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 42px);
+        font-weight: 680;
+      }
+      h2 {
+        font-size: 21px;
+        font-weight: 680;
+      }
+      h3 {
+        font-size: 18px;
+      }
+      .pill,
+      .tag {
+        border-radius: 6px;
+        background: #dbefe5;
+        padding: 5px 10px;
+        display: inline-block;
+        color: #056052;
+      }
+      .warn,
+      .warning {
+        background: #ffead7;
+        color: #983a25;
+      }
+      .warning {
+        border-left: 3px solid var(--clay);
+        margin-bottom: 12px;
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+      #subtitle {
+        font-size: 14px;
+      }
+      .metrics,
+      .panels {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .panel,
+      .metric {
+        border: 1px solid var(--line);
+        background: var(--paper);
+        border-radius: 15px;
+        min-width: 0;
+      }
+      .metric {
+        padding: 16px 20px 13px;
+      }
+      .metric strong {
+        display: block;
+        font-size: clamp(26px, 2.6vw, 38px);
+        font-weight: 640;
+        letter-spacing: -0.045em;
+        line-height: 1.2;
+        margin: 3px 0;
+      }
+      .metric small {
+        font-size: 15px;
+        letter-spacing: 0;
+        color: var(--sub);
+        text-transform: none;
+        font-weight: 500;
+        margin-left: 6px;
+      }
+      .metric .label {
+        font-size: 14px;
+        font-weight: 570;
+      }
+      .metric .subtle {
+        font-size: 12px;
+      }
+      .panels {
+        grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+      }
+      .panel {
+        padding: 21px 23px;
+      }
+      .ink {
+        background: #11363d;
+        border-color: #11363d;
+        color: #fffefa;
+      }
+      .ink .subtle,
+      .ink p {
+        color: #bdd3d1;
+      }
+      .ink .eyebrow {
+        color: var(--mint);
+      }
+      .headnote {
+        margin: 0 0 6px;
+      }
+      .controls,
+      .legend {
+        justify-content: flex-start;
+        gap: 12px;
+      }
+      .legend {
+        font-size: 12px;
+        margin-top: 12px;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend i {
+        display: inline-block;
+        background: var(--swatch);
+        width: 11px;
+        height: 3px;
+        border-radius: 3px;
+      }
+      .legend i.dot {
+        height: 9px;
+        width: 9px;
+        border-radius: 100%;
+      }
+      button,
+      select,
+      input {
+        background: var(--bg);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        padding: 7px 10px;
+        border-radius: 7px;
+        font: 13px/1.35 var(--mono);
+        max-width: 100%;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      select {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ink button,
+      .ink select {
+        border-color: #527076;
+        background: #1c454c;
+        color: white;
+      }
+      .ink button:hover,
+      .ink select:hover {
+        background: #2b5960;
+      }
+      button:hover {
+        background: #dfebe5;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #e7a151;
+        outline-offset: 1px;
+      }
+      .ink .controls {
+        gap: 5px;
+      }
+      .ink .controls button {
+        padding: 7px 10px;
+      }
+      .figure {
+        margin: 12px -3px 2px;
+        position: relative;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+      }
+      .figure svg {
+        height: auto;
+        touch-action: pan-y;
+      }
+      svg text {
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .ink .foot {
+        border-top: 1px solid #31555a;
+      }
+      .foot {
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--sub);
+        display: flex;
+        justify-content: space-between;
+        gap: 13px;
+        flex-wrap: wrap;
+      }
+      .foot b {
+        color: var(--ink);
+        font-size: 17px;
+        font-weight: 620;
+      }
+      .ink .foot b {
+        color: var(--paper);
+      }
+      .ink .foot span {
+        color: #b5cdcb;
+      }
+      .foot span {
+        display: block;
+        font-size: 12px;
+      }
+      .foot b {
+        overflow-wrap: anywhere;
+      }
+      section.panel {
+        margin-bottom: 14px;
+      }
+      .outline {
+        border: 1px solid #cbdbd7;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font: 12px/1.4 var(--mono);
+      }
+      a {
+        color: var(--teal);
+      }
+      #scatter circle[data-i] {
+        cursor: pointer;
+        transition: opacity 0.12s;
+      }
+      #scatter circle[data-i]:hover {
+        opacity: 1;
+        stroke: #102f36;
+        stroke-width: 2;
+      }
+      #scanplot svg {
+        cursor: crosshair;
+      }
+      #scaninfo {
+        min-height: 24px;
+        color: var(--teal);
+        font-family: var(--mono);
+        padding: 4px 0;
+      }
+      #scan-notes {
+        margin-top: 10px;
+      }
+      .tablewrap {
+        max-height: 360px;
+        overflow: auto;
+        margin: 12px -8px 0;
+      }
+      table {
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        font: 12px/1.5 var(--mono);
+      }
+      th {
+        color: var(--sub);
+        font-weight: 550;
+        position: sticky;
+        top: 0;
+        background: var(--paper);
+      }
+      th,
+      td {
+        white-space: nowrap;
+        text-align: right;
+        padding: 8px 9px;
+        border-bottom: 1px solid var(--line);
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      td button {
+        background: transparent;
+        border: 0;
+        padding: 0;
+        color: var(--teal);
+        font-weight: 650;
+      }
+      tr.active td {
+        background: #dbefe5;
+      }
+      tr.invalid td {
+        background: #fff3ea;
+        color: var(--clay);
+      }
+      #models {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        margin: 12px 0;
+      }
+      #models div {
+        padding: 10px;
+        background: #f3f4ee;
+        border-radius: 6px;
+      }
+      code {
+        font-family: var(--mono);
+      }
+      details {
+        margin: 18px auto;
+        font-size: 14px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--teal);
+        font-weight: 600;
+      }
+      footer {
+        padding: 10px 0 24px;
+        font-size: 12px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 980px) {
+        .panels {
+          grid-template-columns: 1fr;
+        }
+        .figure {
+          max-width: 700px;
+          margin: 14px auto;
+        }
+        .metric {
+          padding: 12px 13px;
+        }
+        .metrics {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 650px) {
+        main,
+        header {
+          width: 94%;
+        }
+        header {
+          height: 62px;
+        }
+        .meta {
+          display: none;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .panel {
+          padding: 16px;
+        }
+        .metric .label,
+        .metric .subtle {
+          font-size: 12px;
+        }
+        .hero {
+          padding: 18px 0 15px;
+        }
+        .legend {
+          gap: 9px;
+        }
+        svg text {
+          font-size: 15px;
+        }
+        .foot b {
+          overflow-wrap: anywhere;
+        }
+        .foot {
+          gap: 10px;
+        }
+        .foot span {
+          font-size: 11px;
+        }
+        .foot b {
+          font-size: 15px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .controls {
+          flex-wrap: wrap;
+          max-width: 100%;
+        }
+        #scaninfo {
+          font-size: 11px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="37" height="34" viewBox="0 0 37 34" aria-hidden="true" style="width: 37px">
+          <path
+            d="M2 9H12Q17 9 21 17T30 25H36"
+            stroke="currentColor"
+            stroke-width="4.8"
+            fill="none"
+          />
+          <path
+            d="M2 25H10Q14 25 18 16T27 7H35"
+            stroke="#d46b46"
+            stroke-width="3.6"
+            fill="none"
+          /></svg
+        >stopfit
+      </div>
+      <div class="controls">
+        <span class="meta" id="count"></span><span id="badge" class="pill"></span>
+      </div>
+    </header>
+    <main>
+      <div class="flex hero">
+        <div>
+          <h1 id="heading">Motion after a stop request</h1>
+          <p id="subtitle"></p>
+        </div>
+        <span class="outline">LOCAL REPORT · OFFLINE</span>
+      </div>
+      <div class="warning" id="warn" hidden></div>
+      <section class="panel" id="comparison" hidden>
+        <div class="flex">
+          <h2>Trial against historical responses</h2>
+          <span id="result" class="pill"></span>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Mode</th>
+                <th>Compared</th>
+                <th>History runs</th>
+                <th>Trial runs</th>
+                <th>Trial larger</th>
+                <th>Adjusted p</th>
+                <th>Result</th>
+              </tr>
+            </thead>
+            <tbody id="compareRows"></tbody>
+          </table>
+        </div>
+        <p id="compareNote"></p>
+      </section>
+      <div class="metrics" id="metrics"></div>
+      <div class="panels" id="charts">
+        <article class="panel ink">
+          <div class="flex">
+            <div>
+              <div class="eyebrow headnote" id="signalLabel">01 / Measured response</div>
+              <h2 id="detail-title">One request</h2>
+            </div>
+            <div class="controls">
+              <button id="prev" aria-label="Previous event">←</button
+              ><select id="pick" aria-label="Inspect event"></select
+              ><button id="next" aria-label="Next event">→</button>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i style="--swatch: #9de4c5"></i><span id="speedKey">Speed</span></span
+            ><span><i style="--swatch: #fbb472"></i><span id="distKey">Displacement</span></span
+            ><span><i style="--swatch: #61848b; height: 9px"></i>Quiet window</span>
+          </div>
+          <div class="figure" id="signal"></div>
+          <div class="foot" id="details"></div>
+        </article>
+        <article class="panel">
+          <div class="flex">
+            <div>
+              <div class="eyebrow headnote">02 / Across runs</div>
+              <h2 id="compareLabel">Peak excursion</h2>
+            </div>
+            <select id="outcome" aria-label="Compare metric">
+              <option value="distance">Distance</option>
+              <option value="time">Time</option>
+            </select>
+          </div>
+          <div class="legend" id="groups"></div>
+          <div class="figure" id="scatter"></div>
+          <div class="foot" id="scatter-foot"></div>
+          <div class="subtle" style="margin-top: 5px" id="scatter-note"></div>
+        </article>
+      </div>
+      <section class="panel" id="scan" hidden>
+        <div class="flex">
+          <div>
+            <div class="eyebrow headnote">03 / What-if scan</div>
+            <h2>Where could the robot travel further?</h2>
+          </div>
+          <div class="controls">
+            <span id="support" class="pill"></span
+            ><select id="scanRun" aria-label="Choose query run"></select>
+          </div>
+        </div>
+        <p id="scan-explanation"></p>
+        <div class="legend">
+          <span><i style="--swatch: #007a67"></i>Estimated peak</span
+          ><span><i style="--swatch: #a9dac6; height: 9px"></i>Calibrated range</span
+          ><span><i style="--swatch: #eb9175; height: 9px"></i>No estimate</span>
+        </div>
+        <div id="scanplot" class="figure"></div>
+        <div class="flex">
+          <div id="scaninfo" aria-live="polite"></div>
+          <input type="range" id="scanpoint" aria-label="Query sample" min="0" max="1" step="1" />
+        </div>
+        <p id="scan-notes"></p>
+      </section>
+      <section class="panel">
+        <div class="flex">
+          <h2 id="table-title">Request ledger</h2>
+          <div class="controls">
+            <input id="filter" placeholder="Find a run or status" aria-label="Filter rows" /><select
+              id="order"
+              aria-label="Order rows"
+            >
+              <option value="source">File order</option>
+              <option value="peak">Largest excursion</option>
+              <option value="slow">Slowest to rest</option>
+              <option value="first">Unresolved first</option>
+            </select>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead id="columns"></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="preview"></p>
+      </section>
+      <section class="panel">
+        <h2>Evidence &amp; limitations</h2>
+        <div id="models"></div>
+        <p id="method"></p>
+        <p id="calibration"></p>
+        <details>
+          <summary>Measurement settings and missing data</summary>
+          <p id="definitions"></p>
+          <p id="failures"></p>
+        </details>
+        <p id="scope"></p>
+      </section>
+      <footer>
+        Stopfit · Inspect the recordings before drawing conclusions. CSV files retain full numeric
+        precision. The HTML embeds a preview of recorded motion and labels.
+      </footer>
+    </main>
+    <script id="data" type="application/json">
+      __STOPFIT_DATA__
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const raw = JSON.parse($("data").textContent),
+        s = raw.summary,
+        E = raw.events,
+        A = E.filter((e) => e.status === "measured"),
+        B = raw.scan;
+      const point = s.has_point,
+        pause = s.kind === "pause",
+        peak = point ? "peak_mm" : "peak_rad",
+        speed = point ? "speed_m_s" : "speed_rad_s",
+        unit = point ? "mm" : "rad",
+        velocityUnit = point ? "m/s" : "rad/s",
+        places = point ? 1 : 3;
+      const fmt = (n, d = 0) => (Number.isFinite(n) ? n.toFixed(d) : "—");
+      const escapeText = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#39;");
+      const fixed = (v, key) => fmt(v, key === peak ? places : 0);
+      const countMap = (obj) =>
+        Object.entries(obj)
+          .map(([k, n]) => n + " " + k.replaceAll("_", " "))
+          .join(" · ");
+      const ms = s.measured,
+        summaryStat = (key, stat) => ms[key]?.[stat];
+      const shownMetric = (name, val, units, note) =>
+        '<div class="metric"><div class="label">' +
+        name +
+        "</div><strong>" +
+        val +
+        "<small>" +
+        units +
+        '</small></strong><div class="subtle">' +
+        note +
+        "</div></div>";
+      const detail = (title, val) => "<div><span>" + title + "</span><b>" + val + "</b></div>";
+      const set = (id, val) => ($(id).textContent = val);
+      const addOption = (list, name, value) => list.add(new Option(name, value));
+      const request = pause ? "peak" : "request";
+      set("count", s.n_runs + " runs / " + s.n_samples.toLocaleString("en-US") + " samples");
+      set("badge", s.synthetic ? "Synthetic demo" : pause ? "Unlabelled" : "Recorded requests");
+      set(
+        "subtitle",
+        pause
+          ? "Measured from a recent speed peak into each pause. No request labels or stop predictions."
+          : "From a recorded request to sustained low motion. Measurements include the response delay.",
+      );
+      if (pause) {
+        set("heading", "Motion into natural pauses");
+        set("table-title", "Pause ledger");
+        set("signalLabel", "01 / Observed pause");
+      }
+      if (s.n_measured < s.n_events || !s.n_events || s.n_gaps) {
+        $("warn").hidden = false;
+        set(
+          "warn",
+          (s.n_events
+            ? s.n_events - s.n_measured + " unresolved events. "
+            : "No qualifying events. ") +
+            s.n_gaps +
+            " long sample gaps. Metrics include measured events only. Open the ledger for details.",
+        );
+      }
+      $("metrics").innerHTML =
+        shownMetric(
+          pause ? "Pauses found" : "Requests measured",
+          s.n_measured,
+          pause ? "" : "/ " + s.n_events,
+          s.n_runs + " recorded runs",
+        ) +
+        shownMetric(
+          "Median to rest",
+          fmt(summaryStat("rest_ms", "p50")),
+          "ms",
+          "p95 · " + fmt(summaryStat("rest_ms", "p95")) + " ms",
+        ) +
+        shownMetric(
+          point ? "Largest point offset" : "Largest joint change",
+          fixed(summaryStat(peak, "max"), peak),
+          unit,
+          "median · " + fixed(summaryStat(peak, "p50"), peak) + " " + unit,
+        ) +
+        (pause
+          ? shownMetric(
+              "Largest sample gap",
+              fmt(s.largest_interval_ms, 1),
+              "ms",
+              s.n_gaps + " over threshold",
+            )
+          : shownMetric(
+              "Median fitted lag",
+              fmt(summaryStat("lag_ms", "p50"), 1),
+              "ms",
+              (s.fits.fitted || 0) + " simple ramps fitted",
+            ));
+      function svg(w, h, html, description) {
+        return (
+          '<svg role="img" aria-label="' +
+          description +
+          '" viewBox="0 0 ' +
+          w +
+          " " +
+          h +
+          '">' +
+          html +
+          "</svg>"
+        );
+      }
+      function label(x, y, txt, color, anchor = "middle") {
+        return (
+          '<text text-anchor="' +
+          anchor +
+          '" x="' +
+          x +
+          '" y="' +
+          y +
+          '" fill="' +
+          color +
+          '">' +
+          escapeText(txt) +
+          "</text>"
+        );
+      }
+      function line(x, y, x1, y1, c, dash = "") {
+        return (
+          '<path fill="none" stroke="' +
+          c +
+          '" stroke-dasharray="' +
+          dash +
+          '" d="M' +
+          x +
+          " " +
+          y +
+          "L" +
+          x1 +
+          " " +
+          y1 +
+          '"/>'
+        );
+      }
+      function poly(xs, ys, c, width = 2.6) {
+        return (
+          '<polyline fill="none" stroke="' +
+          c +
+          '" stroke-linejoin="round" stroke-linecap="round" stroke-width="' +
+          width +
+          '" points="' +
+          xs.map((x, i) => x + "," + ys[i]).join(" ") +
+          '"/>'
+        );
+      }
+      function rect(x, y, w, h, c) {
+        return (
+          '<rect fill="' +
+          c +
+          '" x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="' +
+          Math.max(0, w) +
+          '" height="' +
+          Math.max(0, h) +
+          '"/>'
+        );
+      }
+      function plotTop(n) {
+        const exp = Math.pow(10, Math.floor(Math.log10(Math.max(n, 1e-6))));
+        return (Math.ceil(((n * 1.05) / exp) * 2) * exp) / 2 || 1;
+      }
+      function ticks(n) {
+        return Array.from({ length: n + 1 }, (_, i) => i / n);
+      }
+      function labelNum(n) {
+        return Number(n.toPrecision(3)).toString();
+      }
+      const colors = ["#008672", "#d36a3b", "#566f9a", "#a570a4", "#77932d"];
+      const masses = Array.from(new Set(A.map((e) => e.payload_kg))).sort((a, b) => a - b),
+        grouped = masses.length > 1 && masses.length <= 5;
+      const color = (e) => (grouped ? colors[masses.indexOf(e.payload_kg)] : "#008672");
+      let selected = A.reduce((best, e) => (!best || e[peak] > best[peak] ? e : best), null);
+      $("groups").innerHTML = grouped
+        ? masses
+            .map(
+              (m, i) =>
+                '<span><i class="dot" style="--swatch:' + colors[i] + '"></i>' + m + " kg</span>",
+            )
+            .join("")
+        : '<span><i class="dot" style="--swatch:#008672"></i>Measured events</span>';
+      function renderSignal() {
+        const e = selected,
+          v = e.series,
+          w = 600,
+          h = 248,
+          L = 44,
+          R = w - 48,
+          T = 30,
+          F = h - 36,
+          H = F - T,
+          end = v.ms.at(-1),
+          start = v.ms[0];
+        const x = (t) => L + ((t - start) / (end - start)) * (R - L);
+        const vmax = plotTop(Math.max(...v.speed)),
+          dmax = plotTop(Math.max(...v.distance));
+        const y = (val, max) => F - (H * val) / max;
+        let a = rect(x(e.rest_ms), T, x(e.confirmed_ms) - x(e.rest_ms), H, "#244e54");
+        for (const f of ticks(4)) {
+          const yy = F - H * f;
+          a += line(L, yy, R, yy, "#396166", "3 4");
+          a +=
+            label(L - 8, yy + 4, labelNum(f * vmax), "#9de4c5", "end") +
+            label(R + 8, yy + 4, labelNum(f * dmax), "#fbb472", "start");
+        }
+        for (const f of ticks(4)) {
+          const t = end * f;
+          a += label(x(t), F + 22, fmt(t) + (f === 1 ? " ms" : ""), "#c9deda");
+        }
+        a += line(x(0), T, x(0), F, "#bdd3d1", "4 4");
+        a += line(x(e.rest_ms), T, x(e.rest_ms), F, "#b3ccd1");
+        a += label(x(0), T - 10, request, "#c9deda");
+        if (x(e.rest_ms) - x(0) > 91) a += label(x(e.rest_ms), T - 10, "rest", "#c9deda");
+        const post = v.ms.map((t, i) => [t, i]).filter(([t]) => t >= 0);
+        a += poly(
+          v.ms.map(x),
+          v.speed.map((n) => y(n, vmax)),
+          "#9de4c5",
+        );
+        a += poly(
+          [x(0), ...post.map(([t]) => x(t))],
+          [F, ...post.map(([, i]) => y(v.distance[i], dmax))],
+          "#fbb472",
+        );
+        $("signal").innerHTML = svg(w, h, a, "Interval speed and displacement from selected event");
+        set("detail-title", "Event " + e.index + " · " + fmt(e.time_s, 3) + " s");
+        set("speedKey", "Speed · " + velocityUnit);
+        set("distKey", "Displacement · " + unit);
+        $("details").innerHTML =
+          detail("Rest starts", fmt(e.rest_ms) + " ms") +
+          detail("Confirmed", fmt(e.confirmed_ms) + " ms") +
+          detail("Peak offset", fixed(e[peak], peak) + " " + unit) +
+          (pause
+            ? detail("Entry speed", fmt(e[speed], 2) + " " + velocityUnit)
+            : detail("Fitted lag", fmt(e.lag_ms, 1) + " ms"));
+      }
+      function renderScatter() {
+        const key = $("outcome").value === "time" ? "rest_ms" : peak,
+          units = key === peak ? unit : "ms",
+          w = 460,
+          h = 222,
+          L = 48,
+          R = w - 16,
+          T = 9,
+          F = h - 36;
+        const vmax = plotTop(Math.max(...A.map((e) => e[speed]))),
+          ymax = plotTop(Math.max(...A.map((e) => e[key])));
+        const x = (n) => L + (n / vmax) * (R - L),
+          y = (n) => F - (n / ymax) * (F - T);
+        let a = "";
+        for (const f of ticks(4)) {
+          const u = x(f * vmax),
+            v = y(f * ymax);
+          a += line(L, v, R, v, "#d8e2dc", "3 3") + line(u, T, u, F, "#d8e2dc", "3 3");
+          a +=
+            label(u, F + 20, labelNum(f * vmax), "#536d70") +
+            label(L - 7, v + 4, labelNum(f * ymax), "#536d70", "end");
+        }
+        A.forEach((e, i) => {
+          a +=
+            '<circle data-i="' +
+            i +
+            '" cx="' +
+            x(e[speed]) +
+            '" cy="' +
+            y(e[key]) +
+            '" r="4.3" fill="' +
+            color(e) +
+            '" opacity=".78"><title>' +
+            escapeText(e.run) +
+            " · " +
+            fixed(e[key], key) +
+            " " +
+            units +
+            "</title></circle>";
+        });
+        a +=
+          '<circle pointer-events="none" cx="' +
+          x(selected[speed]) +
+          '" cy="' +
+          y(selected[key]) +
+          '" r="8.5" stroke="#102f36" fill="none" stroke-width="2"/>';
+        $("scatter").innerHTML = svg(w, h, a, "Recorded response versus entry speed");
+        set("compareLabel", (key === peak ? "Peak excursion" : "Time to rest") + " · " + units);
+        $("scatter-foot").innerHTML =
+          detail("Entry speed →", fmt(selected[speed], 3) + " " + velocityUnit) +
+          detail("Event mode", escapeText(selected.mode)) +
+          detail(
+            "Payload",
+            Number.isFinite(selected.payload_kg) ? fmt(selected.payload_kg, 2) + " kg" : "—",
+          );
+        set("scatter-note", "Select a dot to inspect the recording.");
+      }
+      function renderRows() {
+        const search = $("filter").value.toLowerCase(),
+          order = $("order").value;
+        const visible = E.filter((e) =>
+          [e.run, e.mode, e.status].join(" ").toLowerCase().includes(search),
+        );
+        if (order === "peak") visible.sort((a, b) => (b[peak] ?? -1) - (a[peak] ?? -1));
+        if (order === "slow") visible.sort((a, b) => (b.rest_ms ?? -1) - (a.rest_ms ?? -1));
+        if (order === "first")
+          visible.sort((a, b) => Number(a.status === "measured") - Number(b.status === "measured"));
+        const headers = [
+          "Run",
+          "Time (s)",
+          "Mode",
+          "Payload (kg)",
+          "State",
+          "Rest (ms)",
+          "Peak (" + unit + ")",
+          "Final (" + unit + ")",
+        ];
+        if (!pause) headers.push("Lag (ms)", "Ramp fit", "Later motion");
+        $("columns").innerHTML =
+          "<tr>" + headers.map((h) => "<th>" + h + "</th>").join("") + "</tr>";
+        $("rows").innerHTML = visible
+          .map((e) => {
+            const ok = e.status === "measured";
+            const row = [
+              fmt(e.time_s, 4),
+              e.mode,
+              fmt(e.payload_kg, 2),
+              e.status,
+              fmt(e.rest_ms, 1),
+              fixed(e[peak], peak),
+              fixed(e[point ? "final_mm" : "final_rad"], peak),
+            ];
+            if (!pause)
+              row.push(
+                fmt(e.lag_ms, 1),
+                e.fit || "—",
+                ok ? (e.resumed ? "yes" : "not observed") : "—",
+              );
+            return (
+              '<tr class="' +
+              (!ok ? "invalid" : e === selected ? "active" : "") +
+              '"><td>' +
+              (ok
+                ? '<button data-i="' + A.indexOf(e) + '">' + escapeText(e.run) + "</button>"
+                : escapeText(e.run)) +
+              "</td>" +
+              row.map((cell) => "<td>" + escapeText(cell) + "</td>").join("") +
+              "</tr>"
+            );
+          })
+          .join("");
+        set(
+          "preview",
+          "Showing " +
+            visible.length +
+            " of " +
+            s.n_events +
+            " events. " +
+            (E.length < s.n_events ? "Preview sampled. " : "") +
+            "See events.csv for all axes, fit residuals and full precision.",
+        );
+      }
+      function choose(i) {
+        selected = A[(i + A.length) % A.length];
+        $("pick").value = String(A.indexOf(selected));
+        renderSignal();
+        renderScatter();
+        renderRows();
+      }
+      if (selected) {
+        A.forEach((e, i) => addOption($("pick"), e.run + " · #" + e.index, i));
+        choose(A.indexOf(selected));
+        $("pick").onchange = () => choose(Number($("pick").value));
+        $("next").onclick = () => choose(A.indexOf(selected) + 1);
+        $("prev").onclick = () => choose(A.indexOf(selected) - 1);
+        $("outcome").onchange = renderScatter;
+        for (const id of ["scatter", "rows"])
+          $(id).onclick = (ev) => {
+            const item = ev.target.closest("[data-i]");
+            if (item) choose(Number(item.dataset.i));
+          };
+      } else {
+        $("charts").hidden = true;
+        renderRows();
+      }
+      $("filter").oninput = renderRows;
+      $("order").onchange = renderRows;
+      function renderScan() {
+        const rows = B.filter((r) => r.run === $("scanRun").value),
+          n = rows.length;
+        const short = window.innerWidth < 650,
+          w = short ? 520 : 1120,
+          h = short ? 190 : 154,
+          L = 45,
+          R = w - 28,
+          T = 13,
+          F = h - 29;
+        const times = rows.map((e) => e.time_s),
+          first = times[0],
+          last = times.at(-1);
+        const max = plotTop(Math.max(...rows.map((r) => r[peak + "_high"] ?? 0)));
+        const x = (i) =>
+          n === 1 ? (L + R) / 2 : L + ((times[i] - first) / (last - first)) * (R - L);
+        const y = (val) => F - ((F - T) * val) / max;
+        let a = "";
+        for (const f of ticks(3)) {
+          const v = y(f * max);
+          a +=
+            line(L, v, R, v, "#cfded6", "3 4") +
+            label(L - 6, v + 4, labelNum(f * max), "#536d70", "end");
+        }
+        for (const f of n === 1 ? [0] : ticks(Math.min(5, n - 1))) {
+          const j = n === 1 ? 0 : Math.round((n - 1) * f);
+          a += label(x(j), F + 20, fmt(times[j], 3), "#536d70");
+        }
+        let i = 0;
+        while (i < n) {
+          const from = i,
+            ok = rows[i].status === "estimated";
+          while (i < n && (rows[i].status === "estimated") === ok) i++;
+          const start = from === 0 ? L : (x(from - 1) + x(from)) / 2,
+            end = i === n ? R : (x(i - 1) + x(i)) / 2;
+          if (!ok) {
+            a += rect(start, T, end - start, F - T, "#fbe4d8");
+            continue;
+          }
+          const indexes = Array.from({ length: i - from }, (_, idx) => idx + from);
+          const segment = (key) => indexes.map((j) => x(j) + "," + y(rows[j][key]));
+          a +=
+            '<polygon fill="#cdece1" points="' +
+            [...segment(peak + "_high"), ...segment(peak + "_low").reverse()].join(" ") +
+            '"/>';
+          a += poly(
+            indexes.map(x),
+            indexes.map((j) => y(rows[j][peak])),
+            "#007a67",
+            2,
+          );
+          if (indexes.length === 1)
+            a +=
+              '<circle cx="' +
+              x(from) +
+              '" cy="' +
+              y(rows[from][peak]) +
+              '" r="3" fill="#007a67"/>';
+        }
+        a +=
+          '<line id="cursor" stroke="#102f36" stroke-dasharray="4 3" y1="' +
+          T +
+          '" y2="' +
+          F +
+          '"/>';
+        $("scanplot").innerHTML = svg(
+          w,
+          h,
+          a,
+          "Peak offset ranges versus time along recorded path",
+        );
+        function inspect(index) {
+          const r = rows[index],
+            status =
+              r.status === "estimated"
+                ? fixed(r[peak], peak) +
+                  " " +
+                  unit +
+                  "  [" +
+                  fixed(r[peak + "_low"], peak) +
+                  ", " +
+                  fixed(r[peak + "_high"], peak) +
+                  "] · nearest " +
+                  r.nearest_run
+                : "No estimate · " + r.status;
+          set("scaninfo", fmt(times[index], 4) + " s  /  " + status);
+          $("cursor").setAttribute("x1", x(index));
+          $("cursor").setAttribute("x2", x(index));
+          $("scanpoint").value = index;
+        }
+        $("scanpoint").max = n - 1;
+        $("scanpoint").oninput = () => inspect(Number($("scanpoint").value));
+        $("scanplot").onpointermove = (ev) => {
+          const bounds = $("scanplot").getBoundingClientRect();
+          const px = ((ev.clientX - bounds.left) * w) / bounds.width;
+          let lo = 0,
+            hi = n - 1;
+          while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if ((x(mid) + x(mid + 1)) / 2 < px) lo = mid + 1;
+            else hi = mid;
+          }
+          inspect(lo);
+        };
+        inspect(rows.reduce((i, r, j) => ((r[peak] ?? -1) > (rows[i][peak] ?? -1) ? j : i), 0));
+      }
+      if (B.length) {
+        $("scan").hidden = false;
+        const t = s.scan,
+          partial = t.n_estimated < t.n_states;
+        set("support", t.n_estimated + " / " + t.n_states + " estimated");
+        if (partial) $("support").classList.add("warn");
+        set(
+          "scan-explanation",
+          "Peak offset (" +
+            unit +
+            ") by query time (s). " +
+            (B.length < t.n_states
+              ? "Sampled preview. See predictions.csv for all missing intervals. "
+              : "") +
+            "Bands apply to comparable requests. They do not bound the whole path.",
+        );
+        set("scan-notes", countMap(t.statuses));
+        Array.from(new Set(B.map((r) => r.run))).forEach((name) =>
+          addOption($("scanRun"), name, name),
+        );
+        $("scanRun").onchange = renderScan;
+        renderScan();
+      }
+      set(
+        "method",
+        s.observation +
+          " Displacement is the maximum sampled change through confirmation. " +
+          (point
+            ? "The chart follows the measured 3D point. "
+            : "Each sample uses the largest absolute joint change. ") +
+          (pause
+            ? "The peak is selected retrospectively from a recent window."
+            : "Fitted lag approximates coasting under a constant-deceleration model. It is not a hardware latency measurement."),
+      );
+      if (s.comparison) {
+        const c = s.comparison;
+        set("heading", "Did the response change?");
+        set(
+          "subtitle",
+          "The measurements below are from the new batch. Estimates come from the historical log.",
+        );
+        $("comparison").hidden = false;
+        set("result", c.status.replaceAll("_", " "));
+        if (c.status !== "no_shift_detected") $("result").classList.add("warn");
+        $("compareRows").innerHTML = c.modes
+          .map(
+            (m) =>
+              "<tr>" +
+              [
+                m.mode,
+                m.compared + " / " + m.requests,
+                m.reference_runs ?? "—",
+                m.trial_runs,
+                Number.isFinite(m.trial_larger) ? fmt(m.trial_larger * 100, 1) + "%" : "—",
+                fmt(m.corrected_p, 5),
+                m.status.replaceAll("_", " "),
+              ]
+                .map((x) => "<td>" + escapeText(x) + "</td>")
+                .join("") +
+              "</tr>",
+          )
+          .join("");
+        set(
+          "compareNote",
+          countMap(c.statuses) +
+            ". Trial larger compares the worst normalized excess per supported run. Probabilities require exchangeable cohorts. A shift may reflect unrecorded conditions. Inspect comparison.csv.",
+        );
+      }
+      set("scope", s.scope);
+      $("models").innerHTML = s.profiles
+        .map(
+          (p) =>
+            "<div><strong>" +
+            escapeText(p.mode) +
+            "</strong> · " +
+            p.status.replaceAll("_", " ") +
+            " · " +
+            p.fit_runs +
+            " fitting runs · " +
+            p.supported_runs +
+            "/" +
+            p.calibration_runs +
+            " calibration runs with support · " +
+            fmt(100 * p.coverage, 1) +
+            "% target</div>",
+        )
+        .join("");
+      if (!pause)
+        set(
+          "calibration",
+          "Bands assume exchangeable runs and unchanged conditions. Later motion is checked only up to the next request, gap, time horizon or end of the recording. Holding position beyond the first quiet window is outside the measurement.",
+        );
+      const c = s.settings;
+      set(
+        "definitions",
+        "Admit a quiet span of at least " +
+          fmt(c.dwell_s * 1000, 2) +
+          " ms and three consecutive intervals, with all recorded joint speeds ≤ " +
+          c.joint_tol +
+          " rad/s and point speed ≤ " +
+          c.point_tol +
+          " m/s when present. Maximum interval " +
+          fmt(c.gap_s * 1000, 2) +
+          " ms. Reference history " +
+          fmt(c.history_s * 1000, 2) +
+          " ms. " +
+          (pause
+            ? "Lookback " + fmt(c.lookback_s * 1000, 2) + " ms."
+            : "Horizon " + fmt(c.horizon_s * 1000, 2) + " ms."),
+      );
+      set("failures", countMap(s.statuses));
+    </script>
+  </body>
+</html>
