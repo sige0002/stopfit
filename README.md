@@ -12,7 +12,7 @@ Have labelled requests too? A slower policy can hide a worse stop. In a [simulat
 
 ## Try it
 
-[Download the offline demo](https://github.com/sige0002/stopfit/raw/main/docs/demo.html) and open it in a browser. It uses synthetic data and needs no Python installation.
+[Download the demo ZIP](https://github.com/sige0002/stopfit/raw/main/docs/demo.zip), extract `demo.html` and open it in a browser. The synthetic example needs no Python installation.
 
 With [uv](https://docs.astral.sh/uv/), run the synthetic example in an isolated environment.
 

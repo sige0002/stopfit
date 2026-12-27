@@ -43,4 +43,14 @@ stopfit holds run.csv --window 0.2 --out another-check
 
 When a logger continuously dithers position commands, exact plateaus may be absent. Avoid rounding signals just to create events. Use measured pause detection or a recorded event channel instead.
 
+## Inspect the camera views at the same row
+
+To check the context of this hold, the optional [RoboSnip](https://github.com/sige0002/robosnip) reader can fetch just the surrounding frames from the same pinned dataset.
+
+```sh
+uvx --from git+https://github.com/sige0002/robosnip.git robosnip clip anvil-robotics/openarm-pick-and-place-ikea-red-block --revision 1e79c38034872b73e29fc033654d0bb21705a879 --episode 118 --frames 230:270 --at 237 --out openarm-118.html
+```
+
+Open `openarm-118.html` and select `right_joint4` in both channel menus. In our run the three-view clip took 5.21 MB of response data. Recomputing the largest absolute change from its rows 237 through 257 reproduced the Stopfit value of 0.297932 in the recording's units. The images can help a reviewer understand the task context. They do not identify why the command stayed flat.
+
 Data credit goes to Anvil Robotics, [OpenArm Pick and Place IKEA Red Block](https://huggingface.co/datasets/anvil-robotics/openarm-pick-and-place-ikea-red-block), Apache-2.0. The figure and table show statistics and displacements calculated by Stopfit.
